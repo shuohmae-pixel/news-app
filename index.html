@@ -180,6 +180,42 @@ body.selmode #toast{bottom:calc(175px + env(safe-area-inset-bottom))}
 .bdg b{display:block;font-size:12.5px;color:var(--tx)}
 #toast.act{pointer-events:auto;display:flex;align-items:center;white-space:nowrap}
 #toast button{border:0;background:none;color:#7dd3fc;font-weight:700;margin-left:10px;padding:2px 4px;font-size:14px}
+/* 版5 */
+#main{position:relative;overflow-x:hidden}
+.card{position:relative;z-index:1;touch-action:pan-y}
+.swbg{position:absolute;z-index:0;border-radius:12px;display:flex;align-items:flex-start;padding:34px 20px 0;color:#fff;font-weight:700;font-size:15px;opacity:.55;transition:opacity .15s}
+.swbg.r{background:#16a34a;justify-content:flex-start}
+.swbg.l{background:#f59e0b;justify-content:flex-end}
+.swbg.go{opacity:1}
+#ptr{position:fixed;left:50%;top:50px;z-index:4;background:var(--card);color:var(--sub);border:1px solid var(--line);border-radius:18px;padding:6px 14px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.15);opacity:0;pointer-events:none;transform:translate(-50%,-50px);white-space:nowrap}
+#ptr.back{transition:transform .2s,opacity .2s}
+.sbs{display:flex;gap:6px;flex:none}
+.selbtn.on[data-act=speak]{background:#7c3aed;border-color:#7c3aed}
+.card.spk{border-color:#8b5cf6;box-shadow:0 0 0 2px #8b5cf6}
+.trend{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none;align-items:center}
+.trend::-webkit-scrollbar{display:none}
+.trend b{flex:none;font-size:12.5px;color:var(--sub)}
+.tw{flex:none;border:0;background:#ffe4e6;color:#9f1239;border-radius:14px;padding:4px 11px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.tw.on{background:#e11d48;color:#fff}
+@media (prefers-color-scheme:dark){.tw{background:#3b1d24;color:#fda4af}}
+html[data-fs=s] main{zoom:.9}
+html[data-fs=l] main{zoom:1.15}
+html[data-fs=xl] main{zoom:1.3}
+.week{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:10px;position:relative;margin:4px 0 8px}
+.week .wb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;z-index:1}
+.week .wb i{display:block;width:60%;max-width:28px;background:#fdba74;border-radius:4px 4px 0 0;min-height:2px}
+.week .wb.ok i{background:#e11d48}
+.week .wb em{font-style:normal;font-size:12px;color:var(--tx);font-weight:700;height:16px;line-height:16px}
+.week .wb span{font-size:11px;color:var(--sub);height:16px;line-height:16px}
+.week .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--sub);opacity:.7}
+.week .gl span{position:absolute;right:0;top:-15px;font-size:10px;color:var(--sub)}
+.gbar{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0}
+.gbar .nm{width:120px;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gbar .gi{margin-right:5px}
+.gbar .tr{flex:1;height:10px;background:var(--chip);border-radius:5px;overflow:hidden}
+.gbar .tr i{display:block;height:100%;background:var(--ac);border-radius:0 4px 4px 0}
+.gbar b{width:40px;text-align:right;flex:none}
+.seg2{display:flex;gap:6px;margin:2px 0 12px}
 </style>
 </head>
 <body>
@@ -212,11 +248,12 @@ body.selmode #toast{bottom:calc(175px + env(safe-area-inset-bottom))}
 </defs></svg>
 <div id="sheet" hidden><div id="sheetBox"></div></div>
 <div id="toast"></div>
+<div id="ptr"></div>
 <script>
 'use strict';
 // ニュースアプリ。index.html を変えたら APP_VER と sw.js の VERSION を両方上げる。
-const APP_VER = '4';
-const TABS = [['today', '☀︎', '今日のまとめ'], ['list', '☰', '一覧'], ['saved', '☆', 'あとで読む'], ['streak', '🔥', '継続の記録'], ['settings', '⚙︎', '設定']];
+const APP_VER = '5';
+const TABS = [['today', '☀︎', '今日のまとめ'], ['list', '☰', '一覧'], ['saved', '☆', 'あとで読む・履歴'], ['streak', '🔥', '継続の記録'], ['settings', '⚙︎', '設定']];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -250,7 +287,10 @@ let SY = CONN ? LS.get('sync', null) : null; // 同期の記録 {since, known, p
 if (CONN && !SY) SY = { since: 0, known: {}, pending: {}, last: 0 };
 let D = fixD(LS.get('data', null));        // 既読 read{id:時刻} / あとで読む saved{id:記事} / キーワード kw{id:{w,o}} / 興味なし no{id:{t,m,g,w,at}} / 読んだ日 days{'2026-12-06':{c:{端末:件数}}} / 設定 set
 let N = fixN(LS.get('news', null));        // 中継から受け取った記事と取得元
-const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {}, showLow: false, sel: null, calOff: 0 };
+const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {}, showLow: false, sel: null, calOff: 0, sv: 'saved' };
+let HIST = LS.get('hist', []); if (!Array.isArray(HIST)) HIST = []; // 開いた記事の履歴(この端末だけ・最大100件)
+let SPK = null; // 読み上げ中の記事 {ids, i}
+document.documentElement.dataset.fs = LS.get('fs', 'm'); // 文字の大きさ(この端末だけ)
 const DEV = LS.get('dev', '') || (() => { const v = uid(); LS.set('dev', v); return v })(); // この端末の印(読んだ数を端末ごとに数えて合計するため)
 let prevSeen = LS.get('seen', 0); // 前にアプリを閉じた時刻(それより後に届いた記事に NEW を付ける)
 let G = null, KW = [], NG = null;
@@ -298,10 +338,11 @@ function applyRemote(list) {
     const k = c.kind + ':' + c.id, loc = K[k];
     if (c.kind === 'd') { // 読んだ日: 端末ごとの数の大きいほうを合わせる(どちらの端末の分も消えないように)
       if (c.del) return;
-      const rc = obj(obj(c.data).c), mine = obj(obj(D.days[c.id]).c), m = Object.assign({}, rc);
-      for (const dv in mine) m[dv] = Math.max(+m[dv] || 0, +mine[dv] || 0);
-      D.days[c.id] = { c: m }; changed = true;
-      if (Object.keys(m).some(dv => m[dv] !== rc[dv])) { const t = Date.now(); K[k] = [hsh(JSON.stringify(D.days[c.id])), t]; SY.pending[k] = t }
+      const rd = obj(c.data), rc = obj(rd.c), rg = obj(rd.g), me = obj(D.days[c.id]), mc = obj(me.c), mg = obj(me.g);
+      const m = Object.assign({}, rc), gg = Object.assign({}, rg);
+      for (const dv in mc) { const a = +mc[dv] || 0, b = +m[dv] || 0; if (a > b || (a === b && mg[dv] && !gg[dv])) { m[dv] = a; if (mg[dv]) gg[dv] = mg[dv] } }
+      D.days[c.id] = Object.keys(gg).length ? { c: m, g: gg } : { c: m }; changed = true;
+      if (Object.keys(m).some(dv => m[dv] !== rc[dv]) || Object.keys(gg).some(dv => JSON.stringify(gg[dv]) !== JSON.stringify(rg[dv]))) { const t = Date.now(); K[k] = [hsh(JSON.stringify(D.days[c.id])), t]; SY.pending[k] = t }
       else { delete SY.pending[k]; K[k] = [hsh(JSON.stringify(D.days[c.id])), Math.max(c.u, loc ? loc[1] : 0)] }
       return;
     }
@@ -411,7 +452,7 @@ function buildGroups() {
 }
 function findG(id) {
   const g = G.byId.get(id); if (g) return g;
-  const s = D.saved[id]; if (!s) return null;
+  const s = D.saved[id] || HIST.find(h => h.id === id); if (!s) return null;
   const x = Object.assign({ id }, s);
   return { id, top: x, items: [x], g: s.g, media: 1, hay: '' };
 }
@@ -461,7 +502,7 @@ function markNo(g) {
 }
 
 function markRead(g, on) {
-  if (on) { if (!isRead(g)) countRead(); g.items.forEach(x => { if (!D.read[x.id]) D.read[x.id] = Date.now() }) }
+  if (on) { if (!isRead(g)) countRead(g.g); g.items.forEach(x => { if (!D.read[x.id]) D.read[x.id] = Date.now() }) }
   else g.items.forEach(x => { delete D.read[x.id] });
   saveD();
 }
@@ -475,9 +516,12 @@ function toggleSave(g) {
 // ───── 継続の記録(1日に読んだ数。記事を開くか「✓ 既読にする」で1件。まとめて既読は数えない) ─────
 const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const dayTotal = k => Object.values(obj(obj(D.days[k]).c)).reduce((a, b) => a + (+b || 0), 0);
-function countRead() {
-  const k = dayKey(new Date()), before = dayTotal(k), r = { c: Object.assign({}, obj(obj(D.days[k]).c)) };
-  r.c[DEV] = (+r.c[DEV] || 0) + 1; D.days[k] = r;
+function countRead(gn) {
+  const k = dayKey(new Date()), old = obj(D.days[k]), before = dayTotal(k), r = { c: Object.assign({}, obj(old.c)), g: Object.assign({}, obj(old.g)) };
+  r.c[DEV] = (+r.c[DEV] || 0) + 1;
+  if (gn) { const mine = Object.assign({}, obj(r.g[DEV])); mine[gn] = (+mine[gn] || 0) + 1; r.g[DEV] = mine }
+  if (!Object.keys(r.g).length) delete r.g;
+  D.days[k] = r;
   const goal = D.set.goal;
   if (before < goal && before + 1 >= goal) setTimeout(() => toast('🎉 今日の目標達成!🔥 ' + streakInfo().cur + '日連続'), 500);
 }
@@ -501,10 +545,12 @@ function pick(id, on, el) {
 }
 const shownCards = () => [...document.querySelectorAll('#main article.card[data-id]')].map(a => a.dataset.id);
 const selBtn = () => '<button class="selbtn' + (UI.sel ? ' on' : '') + '" data-act="selmode">☑ ' + (UI.sel ? '選ぶのをやめる' : 'まとめて選ぶ') + '</button>';
+const spkBtn = () => '<button class="selbtn' + (SPK ? ' on' : '') + '" data-act="speak">' + (SPK ? '■ 止める' : '🔊 読み上げ') + '</button>';
+const btns = () => '<span class="sbs">' + spkBtn() + selBtn() + '</span>';
 function updBar() {
   const b = $('selbar'); document.body.classList.toggle('selmode', !!UI.sel);
   if (!UI.sel) { b.hidden = true; b.innerHTML = ''; return }
-  const ids = shownCards(), allOn = ids.length > 0 && ids.every(i => UI.sel.has(i)), sv = UI.tab === 'saved';
+  const ids = shownCards(), allOn = ids.length > 0 && ids.every(i => UI.sel.has(i)), sv = UI.tab === 'saved' && UI.sv !== 'hist';
   b.hidden = false;
   b.innerHTML = '<div class="sbt"><b>' + UI.sel.size + '件 選択中</b><button data-act="selall">' + (allOn ? '選択を解除' : 'すべて選択') + '</button><button data-act="selmode">やめる</button></div>' +
     '<div class="sba"><button data-act="bulk" data-v="read">✓ 既読にする</button><button data-act="bulk" data-v="unread">↩ 未読に戻す</button>' +
@@ -526,6 +572,61 @@ function bulk(op) {
   toast(gs.length + '件を' + label, '元に戻す', () => { D.read = snap.read; D.saved = snap.saved; D.no = snap.no; saveD(); NG = null; render() });
 }
 
+// ───── 読み上げ(端末に入っている読み上げ機能を使う。無料) ─────
+function speak(gs) {
+  if (!('speechSynthesis' in window)) { toast('この端末は読み上げに対応していません'); return }
+  speechSynthesis.cancel();
+  const list = gs.slice(0, 30); if (!list.length) { toast('読み上げる記事がありません'); return }
+  const tok = SPK = { ids: list.map(g => g.id), i: -1 };
+  const voice = speechSynthesis.getVoices().find(v => /^ja/i.test(v.lang));
+  let prev = '';
+  list.forEach((g, i) => {
+    const x = g.top, t = String(x.e && x.j ? x.j : x.t).replace(/【[^】]*】|\[[^\]]*\]/g, ' ').trim();
+    const head = UI.tab === 'today' && g.g !== prev ? g.g + '。' : ''; prev = g.g;
+    const u = new SpeechSynthesisUtterance(head + t + '。');
+    u.lang = 'ja-JP'; if (voice) u.voice = voice; u.rate = 1.05;
+    u.onstart = () => { if (SPK === tok) { SPK.i = i; markSpk() } };
+    if (i === list.length - 1) u.onend = () => { if (SPK === tok) { SPK = null; markSpk(); toast('読み上げが終わりました') } };
+    speechSynthesis.speak(u);
+  });
+  markSpk(); toast(list.length + '件の見出しを読み上げます');
+}
+function speakStop() { SPK = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); markSpk() }
+function markSpk() {
+  document.querySelectorAll('.card.spk').forEach(c => c.classList.remove('spk'));
+  document.querySelectorAll('[data-act=speak]').forEach(b => { b.textContent = SPK ? '■ 止める' : '🔊 読み上げ'; b.classList.toggle('on', !!SPK) });
+  if (SPK && SPK.i >= 0) { const c = document.querySelector('#main article.card[data-id="' + CSS.escape(SPK.ids[SPK.i]) + '"]'); if (c) { c.classList.add('spk'); c.scrollIntoView({ block: 'center', behavior: 'smooth' }) } }
+}
+// ───── 読んだ履歴(見出しを押して開いた記事。この端末だけ) ─────
+function addHist(g) {
+  const r = Object.assign({ id: g.top.id }, saveRec(g));
+  HIST = [r].concat(HIST.filter(h => h.id !== r.id)).slice(0, 100); LS.set('hist', HIST);
+}
+function dayLabel(ms) {
+  const d = new Date(ms), t = new Date(), y = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 1);
+  return dayKey(d) === dayKey(t) ? '今日' : dayKey(d) === dayKey(y) ? '昨日' : (d.getMonth() + 1) + '月' + d.getDate() + '日(' + '日月火水木金土'[d.getDay()] + ')';
+}
+// ───── 注目の言葉(この24時間に、たくさんの記事に出てくる言葉) ─────
+const TSTOP = new Set('ニュース 速報 動画 写真 東京 政府 調査 開催 万円 億円 以上 以下 今回 全国 公式 会見 状況 影響 問題 対策 支援 活用 事業 製品 市場 技術 情報 サービス 時代 現場 ポイント 選び方 基本 考え方 背景 狙い 理由 課題 効果 価格 販売 採用 一部 全体 増加 減少 上昇 低下 前年 同期 予想 見通し 今後 必見 まとめ 特集 連載 第回 ランキング インタビュー'.split(' '));
+function trends() {
+  const now = Date.now(), gs = genres().filter(shown), cnt = new Map();
+  G.list.forEach(g => {
+    if (now - g.d > 24 * 36e5 || !gs.includes(g.g) || isNo(g)) return;
+    const x = g.top, text = nk(x.e ? (x.j || '') : x.t).replace(/【[^】]*】|\[[^\]]*\]/g, ' '), ws = new Set();
+    (text.match(/[ァ-ヴー]{2,}|[一-龥々]{2,6}|[a-z][a-z0-9+\-]{1,}/g) || []).forEach(w => { if (!STOP.has(w) && !TSTOP.has(w) && !/^ー+$/.test(w) && !(/^[a-z]/.test(w) && w.length < 2)) ws.add(w) });
+    ws.forEach(w => cnt.set(w, (cnt.get(w) || 0) + 1 + Math.min(g.media - 1, 3) * 0.5));
+  });
+  let a = [...cnt].filter(e => e[1] >= 3).sort((p, q) => q[1] - p[1] || q[0].length - p[0].length);
+  a = a.filter(e => !a.some(o => o[0] !== e[0] && o[0].includes(e[0]) && o[1] >= e[1] * 0.8)); // 「金融政策」が多ければ「金融」は出さない
+  return a.slice(0, 10);
+}
+const twLabel = w => /^[a-z]/.test(w) && w.length <= 5 ? w.toUpperCase() : w;
+function trendRow() {
+  const tw = trends(); if (!tw.length) return '';
+  const q = UI.tab === 'list' ? nk(UI.q).trim() : '';
+  return '<div class="trend"><b>📈 注目</b>' + tw.map(e => '<button class="tw' + (q === e[0] ? ' on' : '') + '" data-act="tw" data-v="' + esc(e[0]) + '" title="' + Math.round(e[1]) + '件ほどの記事に出てきます">' + esc(twLabel(e[0])) + '</button>').join('') + '</div>';
+}
+
 // ───── 今日のまとめ(新しさ+複数の媒体が報じた+登録キーワード で点数) ─────
 function todayPick() {
   const now = Date.now(), gs = genres().filter(shown);
@@ -544,7 +645,7 @@ function todayPick() {
 function card(g, savedView) {
   const x = g.top, read = isRead(g), saved = isSaved(g), en = !!x.e, tr = en && x.j, n = g.items.length - 1, op = UI.open[g.id], id = esc(g.id);
   const pk = UI.sel && UI.sel.has(g.id);
-  let h = '<article class="card' + (read ? ' read' : '') + (pk ? ' picked' : '') + '" data-id="' + id + '"><div class="cm">' + (UI.sel ? '<label class="ck"><input type="checkbox" data-act="pick" data-id="' + id + '"' + (pk ? ' checked' : '') + ' aria-label="選ぶ"></label>' : '') + '<div class="ill">' + art(g.g) + '</div><div class="cb">';
+  let h = '<article class="card' + (read ? ' read' : '') + (pk ? ' picked' : '') + (SPK && SPK.ids[SPK.i] === g.id ? ' spk' : '') + '" data-id="' + id + '"><div class="cm">' + (UI.sel ? '<label class="ck"><input type="checkbox" data-act="pick" data-id="' + id + '"' + (pk ? ' checked' : '') + ' aria-label="選ぶ"></label>' : '') + '<div class="ill">' + art(g.g) + '</div><div class="cb">';
   h += '<div class="meta">' + (!savedView && isNew(g) ? '<span class="new">NEW</span>' : '') + '<span class="gn">' + esc(g.g) + '</span><span>' + esc(x.m) + '</span><span>' + ago(x.d) + '</span>' + (tr ? '<span class="mt">機械翻訳</span>' : '') + '</div>';
   h += '<a class="ttl" href="' + esc(safeUrl(x.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '">' + esc(tr ? x.j : x.t) + '</a>';
   if (tr) h += '<div class="orig" lang="en">' + esc(x.t) + '</div>';
@@ -553,7 +654,7 @@ function card(g, savedView) {
   h += '<div class="acts"><button data-act="save" data-id="' + id + '" class="' + (saved ? 'on' : '') + '">' + (saved ? '★ 保存済み' : '☆ あとで読む') + '</button>' +
     '<button data-act="read" data-id="' + id + '">' + (read ? '↩ 未読に戻す' : '✓ 既読にする') + '</button>' +
     (n > 0 ? '<button data-act="same" data-id="' + id + '" class="' + (op ? 'on' : '') + '">' + (op ? '▲' : '▼') + ' 同じ話題 ' + n + '件</button>' : '') +
-    (savedView ? '' : '<button data-act="no" data-id="' + id + '">✕ 興味なし</button>') + '</div>';
+    (savedView ? '' : '<button data-act="no" data-id="' + id + '">✕ 興味なし</button>') + '<button data-act="share" data-id="' + id + '">↗ 共有</button></div>';
   if (n > 0 && op) h += '<div class="same">' + g.items.slice(1).map(i => '<a href="' + esc(safeUrl(i.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '"><span>' + esc(i.m) + '・' + ago(i.d) + '</span>' + esc(i.e && i.j ? i.j : i.t) + '</a>').join('') + '</div>';
   if (en) h += '<p class="hint">本文は英語です。ブラウザの翻訳機能で日本語にして読めます(設定 → 使い方)。</p>';
   return h + '</article>';
@@ -613,8 +714,9 @@ function vToday() {
   const msg = !pick.length ? '' : nRead >= pick.length ? '今日のまとめは全部読みました!' : nRead ? 'あと ' + (pick.length - nRead) + ' 件です' : '気になる記事から読んでみましょう';
   let h = '<div class="hero ' + k + '"><div class="ht"><div class="hg">' + hello + '<button class="hpill" data-act="tab" data-v="streak">🔥 ' + (st.cur ? st.cur + '日連続' : '記録') + '</button></div><div class="hdt">' + (d.getMonth() + 1) + '月' + d.getDate() + '日(' + '日月火水木金土'[d.getDay()] + ')のまとめ</div>' +
     '<div class="pb"><i style="width:' + (pick.length ? Math.round(nRead / pick.length * 100) : 0) + '%"></i></div><div class="hs">読んだ ' + nRead + ' / ' + pick.length + '　' + msg + '</div></div><div class="hi">' + heroArt(k) + '</div></div>';
+  h += trendRow();
   if (!pick.length) return h + '<p class="empty">この2日間の新しい記事はありません</p>';
-  h += '<div class="selrow"><span>今日の目標 ' + Math.min(st.todayN, st.goal) + ' / ' + st.goal + ' 件' + (st.todayOk ? ' 🎉' : '') + '</span>' + selBtn() + '</div>';
+  h += '<div class="selrow"><span>今日の目標 ' + Math.min(st.todayN, st.goal) + ' / ' + st.goal + ' 件' + (st.todayOk ? ' 🎉' : '') + '</span>' + btns() + '</div>';
   const by = {}; pick.forEach(g => (by[g.g] = by[g.g] || []).push(g));
   genres().forEach(gn => { if (by[gn]) h += '<h3 class="gh">' + ic(gn) + esc(gn) + '</h3>' + by[gn].map(g => card(g)).join('') });
   return h + '<button class="btn sub" data-act="tab" data-v="list">新着をすべて見る</button>';
@@ -627,7 +729,7 @@ function listHtml() {
   const all = listItems(), low = UI.showLow ? [] : all.filter(g => penalty(g) >= LOW), L = UI.showLow ? all : all.filter(g => penalty(g) < LOW);
   if (!L.length && !low.length) return '<p class="empty">条件に合う記事はありません</p>';
   const nNew = L.filter(isNew).length;
-  let h = '<div class="selrow"><span>' + L.length + '件' + (nNew ? '・<span class="new">NEW</span> ' + nNew + '件' : '') + '</span>' + selBtn() + '</div>';
+  let h = '<div class="selrow"><span>' + L.length + '件' + (nNew ? '・<span class="new">NEW</span> ' + nNew + '件' : '') + '</span>' + btns() + '</div>';
   h += L.slice(0, UI.limit).map(g => card(g)).join('');
   if (L.length > UI.limit) h += '<button class="btn sub" data-act="more">もっと見る(残り ' + (L.length - UI.limit) + '件)</button>';
   if (low.length) h += '<button class="lowbtn" data-act="showlow">興味が薄そうな記事 ' + low.length + '件を表示する<br><span class="small">「興味なし」を押した記事とよく似た言葉を含む記事です</span></button>';
@@ -640,14 +742,21 @@ function vList() {
   const gs = genres().filter(shown);
   const chip = (v, label, on) => '<button class="chip' + (on ? ' on' : '') + '" data-act="genre" data-v="' + esc(v) + '">' + (v ? ic(v) : '') + esc(label) + '</button>';
   let h = '<div class="tools"><input id="q" type="search" placeholder="キーワードでしぼり込み" value="' + esc(UI.q) + '" autocomplete="off" enterkeyhint="search"><label class="tg"><input type="checkbox" data-act="unread"' + (UI.unread ? ' checked' : '') + '>未読だけ</label></div>';
-  h += '<div class="chips genres">' + chip('', 'すべて', !UI.genre && !UI.kwOnly) + gs.map(g => chip(g, g, UI.genre === g)).join('') + (KW.length ? '<button class="chip' + (UI.kwOnly ? ' on' : '') + '" data-act="kwonly">★ 登録キーワード</button>' : '') + '</div>';
+  h += trendRow() + '<div class="chips genres">' + chip('', 'すべて', !UI.genre && !UI.kwOnly) + gs.map(g => chip(g, g, UI.genre === g)).join('') + (KW.length ? '<button class="chip' + (UI.kwOnly ? ' on' : '') + '" data-act="kwonly">★ 登録キーワード</button>' : '') + '</div>';
   return h + '<div id="list">' + listHtml() + '</div>';
 }
 function vSaved() {
-  const L = Object.keys(D.saved).map(id => Object.assign({ id }, D.saved[id])).sort((a, b) => (b.at || 0) - (a.at || 0));
-  let h = '<div class="hd"><h2>あとで読む</h2><span>' + L.length + '件</span></div>';
-  if (!L.length) return h + '<p class="empty">記事の「☆ あとで読む」を押すと、ここに残ります。<br>元の記事が一覧から消えても、ここには残ります。</p>';
-  h += '<div class="selrow"><span></span>' + selBtn() + '</div>';
+  const L = Object.keys(D.saved).map(id => Object.assign({ id }, D.saved[id])).sort((a, b) => (b.at || 0) - (a.at || 0)), hist = UI.sv === 'hist';
+  let h = '<div class="seg2"><button class="chip' + (hist ? '' : ' on') + '" data-act="sv" data-v="saved">☆ あとで読む ' + L.length + '</button><button class="chip' + (hist ? ' on' : '') + '" data-act="sv" data-v="hist">🕘 読んだ履歴 ' + HIST.length + '</button></div>';
+  if (hist) {
+    if (!HIST.length) return h + '<p class="empty">見出しを押して開いた記事が、新しい順にここに残ります。<br>(この端末だけ・最大100件)</p>';
+    h += '<div class="selrow"><span>開いた記事(この端末だけ)</span>' + btns() + '</div>';
+    let last = '';
+    HIST.forEach(r => { const k = dayKey(new Date(r.at || 0)); if (k !== last) { last = k; h += '<h3 class="gh">' + esc(dayLabel(r.at || 0)) + '</h3>' } const g = (G && G.byId.get(r.id)) || findG(r.id); if (g) h += card(g, true) });
+    return h + '<button class="btn danger" data-act="hclear">履歴を消す</button>';
+  }
+  if (!L.length) return h + '<p class="empty">記事の「☆ あとで読む」を押すか、カードを左にすべらせると、ここに残ります。<br>元の記事が一覧から消えても、ここには残ります。</p>';
+  h += '<div class="selrow"><span></span>' + btns() + '</div>';
   return h + L.map(s => card({ id: s.id, top: s, items: [s], g: s.g, media: 1 }, true)).join('');
 }
 const FIRE = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3c4 11 17 17 17 34a17 17 0 0 1-34 0c0-9 4-13 8-17 0 6 3 10 6 10-2-11 1-20 3-27z" fill="url(#gFire)" stroke="#fff" stroke-width="2.5"/><path d="M32 31c3 6 10 8 10 17a10 10 0 0 1-20 0c0-5 3-9 5-11 0 3 2 6 4 6-1-5 0-9 1-12z" fill="#fde047"/><circle cx="27" cy="46" r="1.8" fill="#7c2d12"/><circle cx="37" cy="46" r="1.8" fill="#7c2d12"/><path d="M29 51q3 3 6 0" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -664,6 +773,7 @@ function vStreak() {
   let h = '<div class="stk' + (s.cur ? '' : ' zero') + '"><div class="fl">' + FIRE + '</div><div><div class="cap">連続で読んだ日数</div><div class="big">' + s.cur + '<small>日</small></div>' +
     '<div class="dots">' + Array.from({ length: s.goal }, (_, i) => '<i class="' + (i < s.todayN ? 'on' : '') + '"></i>').join('') + '</div><div class="msg">' + msg + '</div></div></div>';
   h += '<div class="stats"><div class="stat"><b>' + s.best + '</b>最長(日)</div><div class="stat"><b>' + s.total + '</b>達成した日</div><div class="stat"><b>' + s.todayN + '</b>今日読んだ</div></div>';
+  h += vWeek(s);
   // カレンダー
   const now = new Date(), base = new Date(now.getFullYear(), now.getMonth() + UI.calOff, 1), y = base.getFullYear(), m = base.getMonth(), tk = dayKey(now), days = new Date(y, m + 1, 0).getDate();
   let cal = '', mOk = 0;
@@ -683,6 +793,23 @@ function vStreak() {
     [1, 3, 5, 10].map(n => '<button class="chip' + (s.goal === n ? ' on' : '') + '" data-act="goal" data-v="' + n + '">' + n + '件</button>').join('') + '</div></section>';
   return h;
 }
+function vWeek(s) {
+  const t = new Date(), tk = dayKey(t), wk = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - i), k = dayKey(d); wk.push({ k, w: k === tk ? '今日' : '日月火水木金土'[d.getDay()], n: dayTotal(k) }) }
+  let prev = 0; for (let i = 7; i < 14; i++) prev += dayTotal(dayKey(new Date(t.getFullYear(), t.getMonth(), t.getDate() - i)));
+  const sum = wk.reduce((a, x) => a + x.n, 0), top = Math.max(...wk.map(x => x.n)), mx = Math.max(s.goal, top, 1);
+  const gc = {}; wk.forEach(x => Object.values(obj(obj(D.days[x.k]).g)).forEach(o => { o = obj(o); for (const gn in o) gc[gn] = (gc[gn] || 0) + (+o[gn] || 0) }));
+  const ga = Object.entries(gc).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]), gmx = ga.length ? ga[0][1] : 1;
+  const diff = sum - prev;
+  let h = '<section class="box"><h3>週のふりかえり</h3><p class="p">この7日間で <b>' + sum + '件</b> 読みました' + (prev || sum ? '<span class="small sub">(その前の7日間より ' + (diff >= 0 ? '+' : '') + diff + '件)</span>' : '') + '</p>';
+  h += '<div class="week" role="img" aria-label="この7日間に読んだ数">' + '<div class="gl" style="bottom:' + (16 + Math.round(s.goal / mx * 80)) + 'px"><span>目標 ' + s.goal + '</span></div>' +
+    wk.map(x => '<div class="wb' + (x.n >= s.goal ? ' ok' : '') + '" title="' + esc(x.w) + ' ' + x.n + '件"><em>' + (x.n && (x.k === tk || x.n === top) ? x.n : '') + '</em><i style="height:' + Math.round(x.n / mx * 80) + 'px"></i><span>' + x.w + '</span></div>').join('') + '</div>';
+  if (ga.length) {
+    h += '<p class="p small">いちばん読んだのは <b>「' + esc(ga[0][0]) + '」</b> です。</p>';
+    h += ga.slice(0, 6).map(e => '<div class="gbar" title="' + esc(e[0]) + ' ' + e[1] + '件"><span class="nm">' + ic(e[0]) + esc(e[0]) + '</span><span class="tr"><i style="width:' + Math.round(e[1] / gmx * 100) + '%"></i></span><b>' + e[1] + '件</b></div>').join('');
+  } else h += '<p class="p small sub">ジャンル別の数は、版5から読んだ分を集計します。</p>';
+  return h + '</section>';
+}
 function vSettings() {
   let h = '<div class="hd"><h2>設定</h2></div>';
   if (!CONN) {
@@ -695,6 +822,8 @@ function vSettings() {
       '<button class="btn sub" data-act="syncNow">今すぐ同期</button><button class="btn sub" data-act="code">ほかの端末用の接続コード</button><button class="btn danger" data-act="disconnect">この端末の接続をやめる</button></section>';
     h += vGenres() + vSources();
   }
+  const fs = document.documentElement.dataset.fs;
+  h += '<section class="box"><h3>文字の大きさ</h3><p class="p small sub">記事の画面の大きさを変えます(この端末だけの設定です)。</p><div class="chips">' + [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']].map(o => '<button class="chip' + (fs === o[0] ? ' on' : '') + '" data-act="fs" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></section>';
   h += vKw() + vNo();
   h += '<section class="box"><h3>使い方</h3><ul class="p small" style="padding-left:1.2em;margin:0">' +
     '<li>見出しを押すと、元のサイトで記事を読めます(既読になります)。このアプリは見出し・短い説明だけを表示し、本文は取り込みません。</li>' +
@@ -702,7 +831,10 @@ function vSettings() {
     '<li>中継は1時間ごとに新しい記事を集めます。右上の ↻ で今すぐ集めることもできます。</li>' +
     '<li>既読・あとで読む・登録キーワード・ジャンルの順番・興味なし・継続の記録は、つないだ端末どうしで同期されます。</li>' +
     '<li>「☑ まとめて選ぶ」で記事を選び、まとめて既読・あとで読む・興味なしにできます(カードのどこを押しても選べます)。</li>' +
-    '<li>前に開いたときより後に届いた記事には <span class="new">NEW</span> が付きます。</li></ul></section>';
+    '<li>前に開いたときより後に届いた記事には <span class="new">NEW</span> が付きます。</li>' +
+    '<li>スマホでは、カードを<b>右にすべらせると既読</b>、<b>左にすべらせるとあとで読む</b>になります。画面のいちばん上で下に引っぱると、新しい記事を取りに行きます。</li>' +
+    '<li>「🔊 読み上げ」で、画面の未読の見出しを声で読み上げます(画面を消すと止まります)。「↗ 共有」で LINE などに送れます。</li>' +
+    '<li>「保存」タブの「🕘 読んだ履歴」に、開いた記事が残ります(この端末だけ)。「📈 注目」は、この24時間に多くの記事に出てきた言葉です。</li></ul></section>';
   h += '<section class="box"><h3>この端末のデータ</h3><p class="p small sub">版 ' + APP_VER + ' / 既読の記録 ' + Object.keys(D.read).length + '件 / あとで読む ' + Object.keys(D.saved).length + '件</p><button class="btn danger" data-act="reset">この端末のデータをすべて消す</button></section>';
   return h;
 }
@@ -863,7 +995,18 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, v = t.dataset.v, id = t.dataset.id;
   switch (a) {
-    case 'tab': UI.tab = v; UI.limit = 80; UI.sel = null; UI.calOff = 0; render(); scrollTo(0, 0); break;
+    case 'tab': if (SPK) speakStop(); UI.tab = v; UI.limit = 80; UI.sel = null; UI.calOff = 0; render(); scrollTo(0, 0); break;
+    case 'sv': UI.sv = v; UI.sel = null; render(); break;
+    case 'hclear': if (confirm('読んだ履歴を消しますか?(既読の印や継続の記録は消えません)')) { HIST = []; LS.set('hist', HIST); render() } break;
+    case 'fs': LS.set('fs', v); document.documentElement.dataset.fs = v; render(); break;
+    case 'speak': if (SPK) speakStop(); else { const gs = shownCards().map(findG).filter(Boolean), un = gs.filter(g => !isRead(g)); speak(un.length ? un : gs) } break;
+    case 'tw': { const on = UI.tab === 'list' && nk(UI.q).trim() === v; if (SPK) speakStop(); UI.q = on ? '' : v; UI.tab = 'list'; UI.genre = ''; UI.kwOnly = false; UI.limit = 80; UI.sel = null; render(); scrollTo(0, 0); break }
+    case 'share': {
+      const g = findG(id); if (!g) break; const x = g.top, title = x.e && x.j ? x.j : x.t, url = safeUrl(x.l);
+      const copy = () => { const done = () => toast('リンクをコピーしました'); if (navigator.clipboard) navigator.clipboard.writeText(title + '\n' + url).then(done, () => toast('コピーできませんでした')); else toast('この端末では共有できません') };
+      if (navigator.share) navigator.share({ title, url }).catch(err => { if (err && err.name !== 'AbortError') copy() }); else copy();
+      break
+    }
     case 'pick': pick(id, t.checked, t); break;
     case 'selmode': UI.sel = UI.sel ? null : new Set(); render(); break;
     case 'selall': { const ids = shownCards(); if (ids.length && ids.every(i => UI.sel.has(i))) ids.forEach(i => UI.sel.delete(i)); else ids.forEach(i => UI.sel.add(i)); render(); break }
@@ -873,7 +1016,7 @@ document.addEventListener('click', e => {
     case 'genre': if (UI.tab !== 'list') UI.sel = null; UI.tab = 'list'; UI.genre = v; UI.kwOnly = false; UI.limit = 80; render(); scrollTo(0, 0); break;
     case 'kwonly': UI.kwOnly = !UI.kwOnly; UI.genre = ''; UI.limit = 80; render(); break;
     case 'kwside': UI.tab = 'list'; UI.kwOnly = true; UI.genre = ''; UI.limit = 80; render(); scrollTo(0, 0); break;
-    case 'open': { const g = findG(id); if (g && !isRead(g)) { markRead(g, true); setTimeout(softRender, 400) } break } // リンクはそのまま開く
+    case 'open': { const g = findG(id); if (g) { addHist(g); if (!isRead(g)) { markRead(g, true); setTimeout(softRender, 400) } } break } // リンクはそのまま開く
     case 'read': { const g = findG(id); if (g) { markRead(g, !isRead(g)); softRender() } break }
     case 'save': { const g = findG(id); if (g) { toggleSave(g); softRender() } break }
     case 'same': UI.open[id] = !UI.open[id]; softRender(); break;
@@ -919,6 +1062,64 @@ document.addEventListener('visibilitychange', () => {
   sync();
 });
 setInterval(() => { if (CONN && document.visibilityState === 'visible') { if (Date.now() - N.got > 15 * 60000) loadNews(false); if (SY && (Object.keys(SY.pending).length || Date.now() - SY.last > 5 * 60000)) sync() } }, 60000);
+
+// ───── スワイプ(右=既読、左=あとで読む)と、引っぱって更新(スマホ) ─────
+let TS = null;
+const SW = 80; // これ以上すべらせたら実行
+document.addEventListener('touchstart', e => {
+  TS = null;
+  if (e.touches.length !== 1 || !$('sheet').hidden) return;
+  const p = e.touches[0];
+  TS = { x: p.clientX, y: p.clientY, c: UI.sel ? null : e.target.closest('#main article.card[data-id]'), mode: '', d: 0, h: 0, top: scrollY <= 0 };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!TS || e.touches.length !== 1) return;
+  const p = e.touches[0], dx = p.clientX - TS.x, dy = p.clientY - TS.y;
+  if (!TS.mode) {
+    if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+    if (TS.c && Math.abs(dx) > Math.abs(dy) * 1.4) { TS.mode = 'swipe'; swStart() }
+    else if (TS.top && CONN && dy > 0 && dy > Math.abs(dx) && scrollY <= 0) { TS.mode = 'pull'; TS.hh = $('top').offsetHeight }
+    else TS.mode = 'none';
+  }
+  if (TS.mode === 'swipe') { e.preventDefault(); swMove(dx) }
+  else if (TS.mode === 'pull') { e.preventDefault(); pullMove(dy) }
+}, { passive: false });
+const touchEnd = () => { if (!TS) return; if (TS.mode === 'swipe') swEnd(); else if (TS.mode === 'pull') pullEnd(); TS = null };
+document.addEventListener('touchend', touchEnd);
+document.addEventListener('touchcancel', touchEnd);
+function swStart() {
+  const c = TS.c, bg = document.createElement('div');
+  bg.className = 'swbg';
+  bg.style.cssText = 'top:' + c.offsetTop + 'px;left:' + c.offsetLeft + 'px;width:' + c.offsetWidth + 'px;height:' + c.offsetHeight + 'px';
+  c.parentNode.insertBefore(bg, c);
+  TS.bg = bg; TS.g = findG(c.dataset.id); c.style.transition = 'none';
+}
+function swMove(dx) {
+  const a = Math.abs(dx), d = a > 110 ? Math.sign(dx) * (110 + (a - 110) * 0.3) : dx, g = TS.g, r = dx > 0;
+  TS.d = dx; TS.c.style.transform = 'translateX(' + d + 'px)';
+  TS.bg.className = 'swbg ' + (r ? 'r' : 'l') + (a >= SW ? ' go' : '');
+  TS.bg.textContent = !g ? '' : r ? (isRead(g) ? '↩ 未読に戻す' : '✓ 既読にする') : (isSaved(g) ? '★ 保存から外す' : '☆ あとで読む');
+}
+function swEnd() {
+  const c = TS.c, bg = TS.bg, g = TS.g, d = TS.d;
+  c.style.transition = 'transform .2s'; c.style.transform = '';
+  setTimeout(() => { bg.remove(); c.style.transition = '' }, 220);
+  if (!g || Math.abs(d) < SW) return;
+  if (d > 0) { const on = !isRead(g); markRead(g, on); toast(on ? '既読にしました' : '未読に戻しました') }
+  else toggleSave(g);
+  if (navigator.vibrate) navigator.vibrate(10);
+  setTimeout(softRender, 240);
+}
+function pullMove(dy) {
+  const h = Math.min(dy * 0.5, 90), p = $('ptr'); TS.h = h;
+  p.classList.remove('back'); p.style.top = TS.hh + 'px';
+  p.style.transform = 'translate(-50%,' + (h - 30) + 'px)'; p.style.opacity = Math.min(1, h / 40);
+  p.textContent = h >= 60 ? '↑ 指を離すと更新' : '↓ 引っぱって更新';
+}
+function pullEnd() {
+  const p = $('ptr'); p.classList.add('back'); p.style.opacity = 0; p.style.transform = 'translate(-50%,-50px)';
+  if (TS.h >= 60) { loadNews(true); sync() }
+}
 
 // ───── 起動 ─────
 pruneRead();
