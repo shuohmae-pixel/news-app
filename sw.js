@@ -1,0 +1,22 @@
+// オフラインでも開けるように、アプリの画面ファイルを保存しておく。
+// index.html などを更新したら VERSION の数字を上げる。
+const VERSION = 'news-v1';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+// ネットにつながるときは最新を取りに行き、つながらないときは保存した画面を出す(中継とのやり取りは対象外)
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(
+    fetch(e.request, { cache: 'no-cache' }).then(res => {
+      const copy = res.clone();
+      caches.open(VERSION).then(c => c.put(e.request, copy));
+      return res;
+    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
+  );
+});

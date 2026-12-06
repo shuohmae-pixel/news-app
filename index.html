@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3b5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ニュース">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>ニュース</title>
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--tx:#14202b;--sub:#5d6875;--line:#e0e5ea;--ac:#0a64c2;--acbg:#e5effa;--read:#8b95a0;--hd:#0b3b5c;--chip:#e9edf1;--warn:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#101316;--card:#1a1f25;--tx:#e6ebf0;--sub:#9aa5b1;--line:#2b323a;--ac:#5aa8f4;--acbg:#1b3046;--read:#6b7581;--hd:#0e2a3e;--chip:#252c34;--warn:#ff8a80}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:var(--hd);color:#fff}
+#top h1{font-size:18px;margin:0;flex:1;letter-spacing:.05em}
+#stamp{font-size:12px;opacity:.85;text-align:right}
+#refresh{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:18px;width:36px;height:36px;font-size:18px;line-height:1;flex:none}
+#refresh.spin{animation:spin 1s linear infinite;opacity:.7}
+@keyframes spin{to{transform:rotate(360deg)}}
+main{padding:12px 12px calc(84px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+#tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex:1;border:0;background:none;padding:7px 0 6px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:1px}
+#tabs .ic{font-size:21px;line-height:1.1}
+#tabs button.on{color:var(--ac);font-weight:700}
+#side{display:none}
+@media (min-width:900px){
+  #wrap{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1180px;margin:0 auto}
+  #side{display:block;position:sticky;top:52px;align-self:start;max-height:calc(100vh - 52px);overflow:auto;padding:14px 10px 30px;border-right:1px solid var(--line)}
+  #tabs{display:none}
+  main{padding:14px 22px 40px;max-width:840px;margin:0}
+  .chips.genres{display:none}
+}
+#side h3{font-size:12px;color:var(--sub);margin:16px 8px 6px;font-weight:600}
+#side button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-size:15px}
+#side button:hover{background:var(--chip)}
+#side button.on{background:var(--acbg);color:var(--ac);font-weight:700}
+#side button span.n{margin-left:auto;font-size:12px;color:var(--sub);font-weight:400}
+.hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 2px 10px}
+.hd h2{font-size:20px;margin:0}
+.hd span{font-size:13px;color:var(--sub)}
+h3.gh{font-size:14px;color:var(--ac);margin:18px 2px 8px;padding-left:8px;border-left:3px solid var(--ac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12px;color:var(--sub);margin-bottom:3px}
+.gn{color:var(--ac);font-weight:600}
+.mt{display:inline-block;background:var(--chip);color:var(--sub);border-radius:4px;padding:0 5px;font-size:11px;font-weight:400}
+a.ttl{display:block;color:var(--tx);font-weight:700;font-size:16.5px;line-height:1.45;text-decoration:none;word-break:break-word}
+a.ttl:hover{text-decoration:underline}
+.card.read a.ttl{color:var(--read);font-weight:500}
+.card.read .desc,.card.read .orig{opacity:.65}
+.orig{font-size:13px;color:var(--sub);margin-top:2px;word-break:break-word}
+.desc{font-size:13.5px;color:var(--sub);margin:5px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hint{font-size:11.5px;color:var(--sub);margin:6px 0 0}
+.acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.acts button{border:1px solid var(--line);background:none;color:var(--sub);border-radius:16px;padding:5px 11px;font-size:13px}
+.acts button.on{color:var(--ac);border-color:var(--ac);background:var(--acbg)}
+.same{margin-top:8px;border-top:1px dashed var(--line);padding-top:4px}
+.same a{display:block;font-size:14px;color:var(--tx);text-decoration:none;padding:6px 0;border-bottom:1px solid var(--line)}
+.same a:last-child{border-bottom:0}
+.same a span{display:block;color:var(--sub);font-size:11.5px}
+.tools{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.tools input[type=search]{flex:1;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.tg{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;margin:8px 0}
+.tg input{width:18px;height:18px;margin:0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:5px 12px;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.empty{color:var(--sub);text-align:center;padding:30px 10px;font-size:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px}
+.box h3{margin:0 0 6px;font-size:16px}
+.box h4{margin:14px 0 4px;font-size:13px;color:var(--ac)}
+.p{margin:4px 0 10px;font-size:14px}
+.small{font-size:12.5px}
+.sub{color:var(--sub)}
+.l{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+.box input:not([type=checkbox]):not([type=radio]),#sheet input:not([type=checkbox]):not([type=radio]){width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:11px;background:var(--ac);color:#fff;font-weight:700;margin-top:10px;font-size:15px}
+.btn.sub{background:var(--chip);color:var(--tx);font-weight:600}
+.btn.danger{background:none;color:var(--warn);border:1px solid var(--line);font-weight:600}
+.btn.mini{width:auto;display:inline-block;padding:8px 14px;margin:0;flex:none}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center}
+.row .btn{margin-top:10px}
+.li{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.li:last-of-type{border-bottom:0}
+.li .grow{flex:1;min-width:0;word-break:break-all}
+.li label.grow{display:flex;align-items:center;gap:8px}
+.li.off{opacity:.55}
+.ib{border:1px solid var(--line);background:none;border-radius:8px;width:36px;height:34px;flex:none}
+.ib:disabled{opacity:.3}
+.err{color:var(--warn);font-size:13px;margin:8px 0 0;min-height:1em}
+.seg{display:flex;flex-direction:column;gap:2px}
+.seg label{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+#sheet[hidden]{display:none}
+#sheet>div{background:var(--card);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:900px){#sheet{align-items:center}#sheet>div{border-radius:16px}}
+#sheet h3{margin:0 0 6px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw}
+#toast.show{opacity:.92}
+</style>
+</head>
+<body>
+<header id="top"><h1>ニュース</h1><span id="stamp"></span><button id="refresh" data-act="refresh" aria-label="新しいニュースを取得">↻</button></header>
+<div id="wrap">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+<nav id="tabs">
+  <button data-act="tab" data-v="today" data-tab="today"><span class="ic">☀︎</span>今日</button>
+  <button data-act="tab" data-v="list" data-tab="list"><span class="ic">☰</span>一覧</button>
+  <button data-act="tab" data-v="saved" data-tab="saved"><span class="ic">☆</span>保存</button>
+  <button data-act="tab" data-v="settings" data-tab="settings"><span class="ic">⚙︎</span>設定</button>
+</nav>
+<div id="sheet" hidden><div id="sheetBox"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+// ニュースアプリ。index.html を変えたら APP_VER と sw.js の VERSION を両方上げる。
+const APP_VER = '1';
+const TABS = [['today', '☀︎', '今日のまとめ'], ['list', '☰', '一覧'], ['saved', '☆', 'あとで読む'], ['settings', '⚙︎', '設定']];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? String(u) : '#';
+const pad = n => String(n).padStart(2, '0');
+const hsh = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36) };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const nk = s => String(s || '').normalize('NFKC').toLowerCase();
+const hm = ms => { const t = new Date(ms); return pad(t.getHours()) + ':' + pad(t.getMinutes()) };
+function ago(ms) {
+  const m = Math.floor((Date.now() - ms) / 60000);
+  if (m < 1) return 'たった今';
+  if (m < 60) return m + '分前';
+  if (m < 24 * 60) return Math.floor(m / 60) + '時間前';
+  const t = new Date(ms); return (t.getMonth() + 1) + '/' + t.getDate() + ' ' + hm(ms);
+}
+
+// ───── 端末に保存するもの(localStorage) ─────
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('news.' + k); return v ? JSON.parse(v) : d } catch (e) { return d } },
+  set(k, v) { try { localStorage.setItem('news.' + k, JSON.stringify(v)) } catch (e) { toast('端末の保存場所がいっぱいです') } },
+  del(k) { localStorage.removeItem('news.' + k) }
+};
+const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+function fixSet(s) { s = obj(s); const a = v => Array.isArray(v) ? v.map(String).slice(0, 100) : []; return { order: a(s.order), hidden: a(s.hidden) } }
+function fixD(d) { d = obj(d); return { read: obj(d.read), saved: obj(d.saved), kw: obj(d.kw), set: fixSet(d.set) } }
+function fixN(n) { n = obj(n); return { items: Array.isArray(n.items) ? n.items : [], sources: Array.isArray(n.sources) ? n.sources : [], stamp: n.stamp || 0, fetched: n.fetched || 0, got: n.got || 0 } }
+
+let CONN = LS.get('conn', null);           // 中継の {url, key}
+let SY = CONN ? LS.get('sync', null) : null; // 同期の記録 {since, known, pending, last}
+if (CONN && !SY) SY = { since: 0, known: {}, pending: {}, last: 0 };
+let D = fixD(LS.get('data', null));        // 既読 read{id:時刻} / あとで読む saved{id:記事} / キーワード kw{id:{w,o}} / 設定 set
+let N = fixN(LS.get('news', null));        // 中継から受け取った記事と取得元
+const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {} };
+let G = null, KW = [];
+let syncing = false, syncAgain = false, syncErr = '', syncTimer = 0, newsBusy = false, newsErr = '';
+
+function saveSync() { if (SY) LS.set('sync', SY) }
+function saveD() { LS.set('data', D); track(); schedSync() }
+
+// ───── 同期(家計簿と同じ仕組み:1件ずつ・差分だけ送る・新しいほうを採用・削除は削除として送る) ─────
+function recs() {
+  const m = {};
+  for (const id in D.read) m['r:' + id] = 1;
+  for (const id in D.saved) m['b:' + id] = D.saved[id];
+  for (const id in D.kw) m['k:' + id] = D.kw[id];
+  m['s:settings'] = D.set;
+  return m;
+}
+// 前回からの変更を探して pending に入れる(u0: 最初の接続では1=シート側を優先)
+function track(u0) {
+  if (!SY) return;
+  const now = u0 || Date.now(), m = recs(), K = SY.known;
+  for (const k in m) { const h = hsh(JSON.stringify(m[k])); if (!K[k] || K[k][0] !== h) { K[k] = [h, now]; SY.pending[k] = now } }
+  for (const k in K) if (!(k in m) && K[k][0] !== '') { K[k] = ['', now]; SY.pending[k] = now }
+  saveSync();
+}
+function schedSync() { if (!CONN) return; clearTimeout(syncTimer); syncTimer = setTimeout(sync, 1500) }
+
+async function api(body, conn) {
+  conn = conn || CONN;
+  if (!conn) throw new Error('まだ中継につないでいません');
+  let r, j;
+  try { r = await fetch(conn.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ key: conn.key }, body)), redirect: 'follow' }) }
+  catch (e) { throw new Error(navigator.onLine === false ? 'オフラインです' : '中継につながりません') }
+  if (!r.ok) throw new Error('中継につながりません(' + r.status + ')');
+  try { j = await r.json() } catch (e) { throw new Error('URLか、ウェブアプリの公開設定(全員)を確認してください') }
+  if (!j.ok) throw new Error(j.error === 'key' ? '合言葉が違います' : j.error === 'setup' ? 'スプレッドシートの準備(setup)がまだです' : String(j.error || 'エラー'));
+  return j;
+}
+
+function applyRemote(list) {
+  const K = SY.known; let changed = false;
+  (list || []).forEach(c => {
+    const k = c.kind + ':' + c.id, loc = K[k];
+    if (loc && loc[1] >= c.u) return; // こちらのほうが新しい(または同じ)
+    let val;
+    if (c.kind === 'r') { if (c.del) delete D.read[c.id]; else { D.read[c.id] = c.u; val = 1 } }
+    else if (c.kind === 'b') { if (c.del) delete D.saved[c.id]; else { D.saved[c.id] = obj(c.data); val = D.saved[c.id] } }
+    else if (c.kind === 'k') { if (c.del) delete D.kw[c.id]; else { D.kw[c.id] = obj(c.data); val = D.kw[c.id] } }
+    else if (c.kind === 's') { if (c.del) return; D.set = fixSet(c.data); val = D.set }
+    else return;
+    delete SY.pending[k]; changed = true;
+    K[k] = [val === undefined ? '' : hsh(JSON.stringify(val)), c.u];
+  });
+  if (changed) LS.set('data', D);
+  return changed;
+}
+
+async function sync() {
+  if (!SY || !CONN) return;
+  if (syncing) { syncAgain = true; return }
+  syncing = true; syncAgain = false; updStat();
+  const S = SY, sent = Object.assign({}, S.pending), m = recs();
+  const changes = Object.keys(sent).map(k => { const i = k.indexOf(':'), kind = k.slice(0, i), id = k.slice(i + 1); return (k in m) ? { kind, id, u: sent[k], data: m[k] } : { kind, id, u: sent[k], del: 1 } });
+  let changed = false;
+  try {
+    const res = await api({ action: 'sync', since: S.since || 0, changes });
+    if (SY === S) {
+      for (const k in sent) if (S.pending[k] === sent[k]) delete S.pending[k];
+      changed = applyRemote(res.changes);
+      S.since = res.rev; S.last = Date.now(); syncErr = ''; saveSync();
+    }
+  } catch (e) { syncErr = e.message }
+  syncing = false;
+  if (changed) softRender();
+  updStat();
+  if (syncAgain) sync();
+}
+function syncStatus() {
+  if (!SY) return '';
+  const n = Object.keys(SY.pending).length, t = SY.last ? new Date(SY.last) : null;
+  let s = syncing ? '同期しています…' : syncErr ? '⚠ ' + syncErr : t ? '最終同期:' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + hm(SY.last) : 'まだ同期していません';
+  if (n && !syncing) s += '(未送信 ' + n + '件)';
+  return esc(s);
+}
+// 既読の記録は21日で消す(同期の記録からも消すので、削除として送られない)
+function pruneRead() {
+  const cut = Date.now() - 21 * 864e5; let n = 0;
+  for (const id in D.read) if (D.read[id] < cut) { delete D.read[id]; if (SY) { delete SY.known['r:' + id]; delete SY.pending['r:' + id] } n++ }
+  if (n) { LS.set('data', D); saveSync() }
+}
+
+// ───── 記事の取得 ─────
+function applyNews(r) {
+  if (r.same) N.got = Date.now();
+  else { N = { items: r.items || [], sources: r.sources || [], stamp: r.stamp || 0, fetched: r.fetched || 0, got: Date.now() }; G = null }
+  LS.set('news', N);
+}
+async function loadNews(refresh) {
+  if (!CONN || newsBusy) return;
+  newsBusy = true; updTop();
+  try {
+    const r = await api({ action: 'news', have: refresh ? 0 : N.stamp, refresh: refresh ? 1 : 0 });
+    applyNews(r); newsErr = '';
+    if (!r.same) softRender();
+    if (refresh) toast('最新の状態です');
+  } catch (e) { newsErr = e.message; if (refresh) toast(e.message) }
+  newsBusy = false; updTop();
+}
+
+// ───── 同じ話題をまとめる ─────
+function normT(t) {
+  let s = nk(t).replace(/【[^】]{0,20}】|\[[^\]]{0,20}\]|〈[^〉]{0,12}〉|《[^》]{0,12}》/g, '');
+  return s.replace(/[\s"'“”‘’「」『』()、。,.:;!?・\-—–~〜…|\/=]/g, '');
+}
+function bigrams(s) { const b = new Set(); for (let i = 0; i < s.length - 1; i++) b.add(s.slice(i, i + 2)); return b }
+function normUrl(u) { return String(u || '').replace(/^https?:\/\//, '').replace(/[?#].*$/, '').replace(/\/$/, '') }
+function buildGroups() {
+  const src = {}; N.sources.forEach(s => { src[s.id] = s });
+  const items = N.items.filter(x => src[x.s] && x.l).map(x => Object.assign({}, x, { g: src[x.s].g })).sort((a, b) => b.d - a.d);
+  const list = [], byUrl = new Map(), index = new Map(), byId = new Map();
+  for (const it of items) {
+    const uk = normUrl(it.l);
+    let g = byUrl.get(uk);
+    const bg = bigrams(normT(it.t));
+    if (!g && bg.size >= 4) { // 見出しの2文字ずつの組が7割以上同じなら同じ話題
+      const cnt = new Map();
+      for (const b of bg) { const L = index.get(b); if (L) for (const gi of L) cnt.set(gi, (cnt.get(gi) || 0) + 1) }
+      let best = 0, bi = -1;
+      for (const [gi, c] of cnt) { const x = list[gi]; if (x.e !== it.e || Math.abs(x.d - it.d) > 2 * 864e5) continue; const sc = 2 * c / (bg.size + x.bg.size); if (sc > best) { best = sc; bi = gi } }
+      if (best >= 0.7) g = list[bi];
+    }
+    if (g) g.items.push(it);
+    else {
+      g = { id: it.id, d: it.d, g: it.g, e: it.e, bg, items: [it] };
+      const gi = list.length; list.push(g);
+      for (const b of bg) { let L = index.get(b); if (!L) index.set(b, L = []); L.push(gi) }
+    }
+    byUrl.set(uk, g); byId.set(it.id, g);
+  }
+  list.forEach(g => { g.top = g.items[0]; g.media = new Set(g.items.map(x => x.m)).size; g.hay = nk(g.items.map(x => x.t + ' ' + (x.j || '') + ' ' + (x.x || '') + ' ' + x.m).join(' ')); delete g.bg });
+  return { list, byId };
+}
+function findG(id) {
+  const g = G.byId.get(id); if (g) return g;
+  const s = D.saved[id]; if (!s) return null;
+  const x = Object.assign({ id }, s);
+  return { id, top: x, items: [x], g: s.g, media: 1, hay: '' };
+}
+const isRead = g => g.items.some(x => D.read[x.id]);
+const isSaved = g => g.items.some(x => D.saved[x.id]);
+const kwHit = g => KW.some(ws => ws.every(w => g.hay.includes(w)));
+function genres() {
+  const seen = []; N.sources.forEach(s => { if (!seen.includes(s.g)) seen.push(s.g) });
+  const o = D.set.order.filter(g => seen.includes(g)); seen.forEach(g => { if (!o.includes(g)) o.push(g) });
+  return o;
+}
+const shown = g => !D.set.hidden.includes(g);
+function kws() { return Object.keys(D.kw).map(id => Object.assign({ id }, D.kw[id])).filter(k => k.w).sort((a, b) => (a.o || 0) - (b.o || 0)) }
+
+function markRead(g, on) {
+  if (on) g.items.forEach(x => { if (!D.read[x.id]) D.read[x.id] = Date.now() });
+  else g.items.forEach(x => { delete D.read[x.id] });
+  saveD();
+}
+function toggleSave(g) {
+  if (isSaved(g)) { g.items.forEach(x => { delete D.saved[x.id] }); toast('あとで読むから外しました') }
+  else { const x = g.top; D.saved[x.id] = { t: x.t, j: x.j || '', l: x.l, m: x.m, d: x.d, g: g.g, e: x.e ? 1 : 0, at: Date.now() }; toast('あとで読むに入れました') }
+  saveD();
+}
+
+// ───── 今日のまとめ(新しさ+複数の媒体が報じた+登録キーワード で点数) ─────
+function todayPick() {
+  const now = Date.now(), gs = genres().filter(shown);
+  let pool = G.list.filter(g => gs.includes(g.g) && now - g.d < 24 * 36e5);
+  if (pool.length < 10) pool = G.list.filter(g => gs.includes(g.g) && now - g.d < 48 * 36e5);
+  const score = g => Math.max(0, 1 - (now - g.d) / (24 * 36e5)) + Math.min(g.media - 1, 3) * 0.6 + (kwHit(g) ? 1.2 : 0);
+  pool = pool.map(g => ({ g, s: score(g) })).sort((a, b) => b.s - a.s);
+  const out = [], cnt = {};
+  gs.forEach(gn => { const f = pool.find(p => p.g.g === gn); if (f && out.length < 10) { out.push(f); cnt[gn] = 1 } }); // まず各ジャンル1件
+  for (const p of pool) { if (out.length >= 10) break; if (out.includes(p) || (cnt[p.g.g] || 0) >= 3) continue; out.push(p); cnt[p.g.g] = (cnt[p.g.g] || 0) + 1 }
+  return out.sort((a, b) => b.s - a.s).map(p => p.g);
+}
+
+// ───── 画面 ─────
+function card(g) {
+  const x = g.top, read = isRead(g), saved = isSaved(g), en = !!x.e, tr = en && x.j, n = g.items.length - 1, op = UI.open[g.id], id = esc(g.id);
+  let h = '<article class="card' + (read ? ' read' : '') + '">';
+  h += '<div class="meta"><span class="gn">' + esc(g.g) + '</span><span>' + esc(x.m) + '</span><span>' + ago(x.d) + '</span>' + (tr ? '<span class="mt">機械翻訳</span>' : '') + '</div>';
+  h += '<a class="ttl" href="' + esc(safeUrl(x.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '">' + esc(tr ? x.j : x.t) + '</a>';
+  if (tr) h += '<div class="orig" lang="en">' + esc(x.t) + '</div>';
+  if (x.x && !en) h += '<p class="desc">' + esc(x.x) + '</p>';
+  h += '<div class="acts"><button data-act="save" data-id="' + id + '" class="' + (saved ? 'on' : '') + '">' + (saved ? '★ 保存済み' : '☆ あとで読む') + '</button>' +
+    '<button data-act="read" data-id="' + id + '">' + (read ? '未読に戻す' : '既読にする') + '</button>' +
+    (n > 0 ? '<button data-act="same" data-id="' + id + '" class="' + (op ? 'on' : '') + '">＋同じ話題 ' + n + '件</button>' : '') + '</div>';
+  if (n > 0 && op) h += '<div class="same">' + g.items.slice(1).map(i => '<a href="' + esc(safeUrl(i.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '"><span>' + esc(i.m) + '・' + ago(i.d) + '</span>' + esc(i.e && i.j ? i.j : i.t) + '</a>').join('') + '</div>';
+  if (en) h += '<p class="hint">本文は英語です。ブラウザの翻訳機能で日本語にして読めます(設定 → 使い方)。</p>';
+  return h + '</article>';
+}
+function welcome() {
+  return '<div class="box"><h3>はじめに</h3><p class="p">このアプリは、あなたの Google スプレッドシート(中継)が集めたニュースの見出しを表示します。まず「設定」で中継につないでください。</p><button class="btn" data-act="tab" data-v="settings">設定をひらく</button></div>';
+}
+function noNews() {
+  return '<div class="box"><h3>まだ記事がありません</h3><p class="p">右上の ↻ を押すと、中継が今すぐ取りに行きます(1分ほどかかることがあります)。</p></div>';
+}
+function vToday() {
+  if (!CONN) return welcome();
+  if (!G.list.length) return noNews();
+  const pick = todayPick(), d = new Date();
+  let h = '<div class="hd"><h2>今日のまとめ</h2><span>' + (d.getMonth() + 1) + '月' + d.getDate() + '日(' + '日月火水木金土'[d.getDay()] + ')・読んだ ' + pick.filter(isRead).length + ' / ' + pick.length + '</span></div>';
+  if (!pick.length) return h + '<p class="empty">この2日間の新しい記事はありません</p>';
+  const by = {}; pick.forEach(g => (by[g.g] = by[g.g] || []).push(g));
+  genres().forEach(gn => { if (by[gn]) h += '<h3 class="gh">' + esc(gn) + '</h3>' + by[gn].map(card).join('') });
+  return h + '<button class="btn sub" data-act="tab" data-v="list">新着をすべて見る</button>';
+}
+function listItems() {
+  const gs = genres().filter(shown), qs = nk(UI.q).trim().split(/\s+/).filter(Boolean);
+  return G.list.filter(g => (UI.genre ? g.g === UI.genre : gs.includes(g.g)) && (!UI.kwOnly || kwHit(g)) && (!UI.unread || !isRead(g)) && qs.every(w => g.hay.includes(w)));
+}
+function listHtml() {
+  const L = listItems();
+  if (!L.length) return '<p class="empty">条件に合う記事はありません</p>';
+  let h = L.slice(0, UI.limit).map(card).join('');
+  if (L.length > UI.limit) h += '<button class="btn sub" data-act="more">もっと見る(残り ' + (L.length - UI.limit) + '件)</button>';
+  return h;
+}
+function vList() {
+  if (!CONN) return welcome();
+  if (!G.list.length) return noNews();
+  const gs = genres().filter(shown);
+  const chip = (v, label, on) => '<button class="chip' + (on ? ' on' : '') + '" data-act="genre" data-v="' + esc(v) + '">' + esc(label) + '</button>';
+  let h = '<div class="tools"><input id="q" type="search" placeholder="キーワードでしぼり込み" value="' + esc(UI.q) + '" autocomplete="off" enterkeyhint="search"><label class="tg"><input type="checkbox" data-act="unread"' + (UI.unread ? ' checked' : '') + '>未読だけ</label></div>';
+  h += '<div class="chips genres">' + chip('', 'すべて', !UI.genre && !UI.kwOnly) + gs.map(g => chip(g, g, UI.genre === g)).join('') + (KW.length ? '<button class="chip' + (UI.kwOnly ? ' on' : '') + '" data-act="kwonly">★ 登録キーワード</button>' : '') + '</div>';
+  return h + '<div id="list">' + listHtml() + '</div>';
+}
+function vSaved() {
+  const L = Object.keys(D.saved).map(id => Object.assign({ id }, D.saved[id])).sort((a, b) => (b.at || 0) - (a.at || 0));
+  let h = '<div class="hd"><h2>あとで読む</h2><span>' + L.length + '件</span></div>';
+  if (!L.length) return h + '<p class="empty">記事の「☆ あとで読む」を押すと、ここに残ります。<br>元の記事が一覧から消えても、ここには残ります。</p>';
+  return h + L.map(s => card({ id: s.id, top: s, items: [s], g: s.g, media: 1 })).join('');
+}
+function vSettings() {
+  let h = '<div class="hd"><h2>設定</h2></div>';
+  if (!CONN) {
+    h += '<section class="box"><h3>中継(スプレッドシート)につなぐ</h3><p class="p">スプレッドシート「ニュース設定」の Apps Script で出した「ウェブアプリのURL」と、「設定」シートの「合言葉」を入れます。2台目の端末では、1台目でコピーした「接続コード」を上の欄に貼るだけでOKです。</p>' +
+      '<label class="l" for="cUrl">ウェブアプリのURL または 接続コード</label><input id="cUrl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…">' +
+      '<label class="l" for="cKey">合言葉(接続コードのときは空欄)</label><input id="cKey" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<p class="err" id="cErr"></p><button class="btn" id="cBtn" data-act="connect">つなぐ</button></section>';
+  } else {
+    h += '<section class="box"><h3>中継とのつながり</h3><p class="p" id="syStat">' + syncStatus() + '</p><p class="p small sub">' + esc(newsStatus()) + '</p>' +
+      '<button class="btn sub" data-act="syncNow">今すぐ同期</button><button class="btn sub" data-act="code">ほかの端末用の接続コード</button><button class="btn danger" data-act="disconnect">この端末の接続をやめる</button></section>';
+    h += vGenres() + vSources();
+  }
+  h += vKw();
+  h += '<section class="box"><h3>使い方</h3><ul class="p small" style="padding-left:1.2em;margin:0">' +
+    '<li>見出しを押すと、元のサイトで記事を読めます(既読になります)。このアプリは見出し・短い説明だけを表示し、本文は取り込みません。</li>' +
+    '<li>英語の記事は見出しだけ機械翻訳しています。本文は、iPhone の Safari ならアドレス欄の「ぁあ」→「Webサイトを翻訳」、PC の Chrome・Edge なら右クリック →「日本語に翻訳」で読めます。</li>' +
+    '<li>中継は1時間ごとに新しい記事を集めます。右上の ↻ で今すぐ集めることもできます。</li>' +
+    '<li>既読・あとで読む・登録キーワード・ジャンルの順番は、つないだ端末どうしで同期されます。</li></ul></section>';
+  h += '<section class="box"><h3>この端末のデータ</h3><p class="p small sub">版 ' + APP_VER + ' / 既読の記録 ' + Object.keys(D.read).length + '件 / あとで読む ' + Object.keys(D.saved).length + '件</p><button class="btn danger" data-act="reset">この端末のデータをすべて消す</button></section>';
+  return h;
+}
+function newsStatus() {
+  if (newsBusy) return '記事を取得しています…';
+  if (newsErr) return '⚠ ' + newsErr;
+  return N.fetched ? '中継が最後に記事を集めた時刻:' + ago(N.fetched) + '(記事 ' + N.items.length + '件・取得元 ' + N.sources.length + 'か所)' : '';
+}
+function vGenres() {
+  const gs = genres(); if (!gs.length) return '';
+  return '<section class="box"><h3>ジャンルの順番と表示</h3><p class="p small sub">「今日」と「一覧」に出す順番です。チェックを外すと、そのジャンルは表示しません(取得は続けます)。</p>' +
+    gs.map((g, i) => '<div class="li"><label class="grow"><input type="checkbox" data-act="ghide" data-v="' + esc(g) + '"' + (shown(g) ? ' checked' : '') + '>' + esc(g) + '</label>' +
+      '<button class="ib" data-act="gmove" data-v="' + i + '" data-d="-1"' + (i ? '' : ' disabled') + ' aria-label="上へ">↑</button><button class="ib" data-act="gmove" data-v="' + i + '" data-d="1"' + (i < gs.length - 1 ? '' : ' disabled') + ' aria-label="下へ">↓</button></div>').join('') + '</section>';
+}
+function vSources() {
+  let h = '<section class="box"><h3>取得元(RSS・Googleニュースのキーワード)</h3><p class="p small sub">中継が1時間ごとに読みに行く場所です。ここで追加・変更すると、スプレッドシートの「取得元一覧」に書き込まれます。住んでいる地域などのキーワードも、アプリの中ではなくスプレッドシートにだけ保存されます。</p>';
+  genres().forEach(g => {
+    h += '<h4>' + esc(g) + '</h4>';
+    N.sources.filter(s => s.g === g).forEach(s => {
+      h += '<div class="li' + (s.on ? '' : ' off') + '"><div class="grow"><b>' + esc(s.n) + '</b>' + (s.en ? ' <span class="mt">英語</span>' : '') + (s.on ? '' : ' <span class="mt">停止中</span>') +
+        '<div class="small sub">' + (s.type === 'google' ? 'Googleニュース「' + esc(s.v) + '」' : esc(s.v)) + (s.f ? '<br>しぼり込み:' + esc(s.f) : '') + '</div>' +
+        (s.r ? '<div class="small sub">' + esc(s.r) + '</div>' : '') + '</div><button class="btn sub mini" data-act="srcEdit" data-v="' + esc(s.id) + '">変更</button></div>';
+    });
+  });
+  return h + '<button class="btn" data-act="srcAdd">＋ 取得元を追加</button></section>';
+}
+function vKw() {
+  const ks = kws();
+  return '<section class="box"><h3>登録キーワード</h3><p class="p small sub">この言葉を含む記事は「今日」で優先され、「一覧」の「★ 登録キーワード」でまとめて見られます。スペースで区切ると「両方を含む」になります。</p>' +
+    ks.map((k, i) => '<div class="li"><span class="grow">' + esc(k.w) + '</span><button class="ib" data-act="kmove" data-v="' + i + '" data-d="-1"' + (i ? '' : ' disabled') + ' aria-label="上へ">↑</button><button class="ib" data-act="kmove" data-v="' + i + '" data-d="1"' + (i < ks.length - 1 ? '' : ' disabled') + ' aria-label="下へ">↓</button><button class="ib" data-act="kdel" data-v="' + esc(k.id) + '" aria-label="削除">×</button></div>').join('') +
+    '<div class="row"><input id="kIn" placeholder="例:パワー半導体" autocomplete="off" enterkeyhint="done"><button class="btn mini" data-act="kadd">追加</button></div></section>';
+}
+function srcForm(s) {
+  const edit = !!s;
+  s = s || { g: UI.genre || '', n: '', type: 'google', v: '', en: false, f: '', on: true };
+  return '<h3>' + (edit ? '取得元を変更' : '取得元を追加') + '</h3>' +
+    '<label class="l" for="fG">ジャンル(新しい名前を入れると、ジャンルが増えます)</label><input id="fG" list="glist" value="' + esc(s.g) + '" autocomplete="off"><datalist id="glist">' + genres().map(g => '<option value="' + esc(g) + '">').join('') + '</datalist>' +
+    '<div class="l">種類</div><div class="seg"><label><input type="radio" name="fT" value="google"' + (s.type !== 'rss' ? ' checked' : '') + '>Googleニュースのキーワード</label><label><input type="radio" name="fT" value="rss"' + (s.type === 'rss' ? ' checked' : '') + '>RSS の URL</label></div>' +
+    '<label class="l" for="fV">キーワード または RSS の URL</label><input id="fV" value="' + esc(s.v) + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例:1歳 育児 / https://…">' +
+    '<label class="l" for="fN">表示名(空欄なら自動)</label><input id="fN" value="' + esc(s.n) + '" autocomplete="off">' +
+    '<label class="l" for="fF">しぼり込み(任意。この言葉のどれかを含む記事だけ残す。「、」で区切る)</label><input id="fF" value="' + esc(s.f) + '" autocomplete="off" placeholder="例:子ども、保育、予防接種">' +
+    '<label class="tg"><input type="checkbox" id="fE"' + (s.en ? ' checked' : '') + '>英語の記事(見出しを機械翻訳する)</label>' +
+    (edit ? '<label class="tg"><input type="checkbox" id="fO"' + (s.on ? ' checked' : '') + '>取得する(外すと一時停止)</label>' : '') +
+    '<p class="err" id="fErr"></p><button class="btn" id="fBtn" data-act="srcSave" data-v="' + (edit ? esc(s.id) : '') + '">' + (edit ? '保存する' : '追加する(取得できるか確かめます)') + '</button>' +
+    (edit ? '<button class="btn danger" data-act="srcDel" data-v="' + esc(s.id) + '">この取得元を削除</button>' : '') +
+    '<button class="btn sub" data-act="close">閉じる</button>';
+}
+
+function renderSide() {
+  const gs = genres().filter(shown), cnt = {}; let all = 0;
+  G.list.forEach(g => { if (!isRead(g) && gs.includes(g.g)) { cnt[g.g] = (cnt[g.g] || 0) + 1; all++ } });
+  const inList = UI.tab === 'list';
+  let h = TABS.map(t => '<button data-act="tab" data-v="' + t[0] + '" class="' + (UI.tab === t[0] ? 'on' : '') + '">' + t[1] + ' ' + t[2] + '</button>').join('');
+  if (CONN && gs.length) {
+    h += '<h3>ジャンル(未読の数)</h3><button data-act="genre" data-v="" class="' + (inList && !UI.genre && !UI.kwOnly ? 'on' : '') + '">すべて<span class="n">' + all + '</span></button>';
+    h += gs.map(g => '<button data-act="genre" data-v="' + esc(g) + '" class="' + (inList && UI.genre === g ? 'on' : '') + '">' + esc(g) + '<span class="n">' + (cnt[g] || 0) + '</span></button>').join('');
+    if (KW.length) h += '<button data-act="kwside" class="' + (inList && UI.kwOnly ? 'on' : '') + '">★ 登録キーワード</button>';
+  }
+  $('side').innerHTML = h;
+}
+function render() {
+  KW = kws().map(k => nk(k.w).split(/\s+/).filter(Boolean)).filter(a => a.length);
+  if (!G) G = buildGroups();
+  document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
+  renderSide(); updTop();
+  $('main').innerHTML = UI.tab === 'today' ? vToday() : UI.tab === 'list' ? vList() : UI.tab === 'saved' ? vSaved() : vSettings();
+}
+// 入力中は書き換えない(打っている文字が消えないように)
+function softRender() {
+  const a = document.activeElement;
+  if (a && /INPUT|TEXTAREA/.test(a.tagName) && a.id !== 'q' && ($('main').contains(a) || $('sheet').contains(a))) return;
+  if (a && a.id === 'q') { if (!G) G = buildGroups(); renderSide(); const l = $('list'); if (l) l.innerHTML = listHtml(); return }
+  render();
+}
+function updTop() {
+  $('refresh').classList.toggle('spin', newsBusy);
+  $('stamp').textContent = !CONN ? '' : newsBusy ? '取得中…' : newsErr ? '⚠ ' + newsErr : N.fetched ? hm(N.fetched) + ' 時点' : '';
+}
+function updStat() { const e = $('syStat'); if (e) e.innerHTML = syncStatus() }
+let toastT = 0;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200) }
+function openSheet(html) { $('sheetBox').innerHTML = html; $('sheet').hidden = false }
+function closeSheet() { $('sheet').hidden = true; $('sheetBox').innerHTML = '' }
+
+// ───── 接続 ─────
+const makeCode = () => 'NEWS-' + btoa(unescape(encodeURIComponent(JSON.stringify({ u: CONN.url, k: CONN.key }))));
+function readCode(s) { try { if (!/^NEWS-/.test(s)) return null; const o = JSON.parse(decodeURIComponent(escape(atob(s.slice(5).replace(/\s/g, ''))))); return o.u && o.k ? { url: o.u, key: o.k } : null } catch (e) { return null } }
+async function connect() {
+  let url = $('cUrl').value.trim(), key = $('cKey').value.trim();
+  const code = readCode(url); if (code) { url = code.url; key = code.key }
+  const err = m => { $('cErr').textContent = m };
+  if (!/^https:\/\/\S+$/.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)[:\/]/.test(url)) return err('URL(https://script.google.com/… で始まるもの)か接続コードを入れてください');
+  if (!key) return err('合言葉を入れてください');
+  const b = $('cBtn'); b.disabled = true; b.textContent = '確認しています…'; err('');
+  try {
+    await api({ action: 'hello' }, { url, key });
+    CONN = { url, key }; LS.set('conn', CONN);
+    SY = { since: 0, known: {}, pending: {}, last: 0 }; track(1); // この端末のデータも送る(シートにあるほうを優先)
+    toast('つながりました'); UI.tab = 'today'; render();
+    loadNews(false); sync();
+  } catch (e) { err(e.message) }
+  finally { if (b.isConnected) { b.disabled = false; b.textContent = 'つなぐ' } }
+}
+async function srcSave(id) {
+  const v = n => ($(n) ? $(n).value.trim() : '');
+  const t = document.querySelector('input[name=fT]:checked');
+  const src = { id, g: v('fG'), n: v('fN'), type: t ? t.value : 'google', v: v('fV'), en: $('fE').checked, f: v('fF'), on: $('fO') ? $('fO').checked : true };
+  const err = m => { $('fErr').textContent = m };
+  if (!src.g) return err('ジャンルを入れてください');
+  if (!src.v) return err(src.type === 'rss' ? 'RSS の URL を入れてください' : 'キーワードを入れてください');
+  if (src.type === 'rss' && !/^https?:\/\/\S+$/.test(src.v)) return err('RSS の URL は https:// で始まるものを入れてください');
+  const b = $('fBtn'); b.disabled = true; b.textContent = '中継で確かめています…'; err('');
+  try {
+    const r = await api({ action: id ? 'editSource' : 'addSource', src });
+    applyNews(r); closeSheet(); render(); toast(id ? '保存しました' : '追加しました');
+  } catch (e) { err(e.message); if (b.isConnected) { b.disabled = false; b.textContent = id ? '保存する' : '追加する(取得できるか確かめます)' } }
+}
+async function srcDel(id) {
+  const s = N.sources.find(x => x.id === id);
+  if (!s || !confirm('「' + s.n + '」を取得元から削除しますか?(スプレッドシートからも消えます)')) return;
+  try { const r = await api({ action: 'delSource', id }); applyNews(r); closeSheet(); render(); toast('削除しました') }
+  catch (e) { toast(e.message) }
+}
+function addKw() {
+  const i = $('kIn'), w = i.value.trim().slice(0, 50); if (!w) return;
+  if (kws().some(k => nk(k.w) === nk(w))) { toast('もう登録されています'); return }
+  const max = kws().reduce((m, k) => Math.max(m, k.o || 0), 0);
+  D.kw[uid()] = { w, o: max + 1 }; saveD(); render();
+  const n = $('kIn'); if (n) n.focus();
+}
+
+// ───── 操作 ─────
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act, v = t.dataset.v, id = t.dataset.id;
+  switch (a) {
+    case 'tab': UI.tab = v; UI.limit = 80; render(); scrollTo(0, 0); break;
+    case 'genre': UI.tab = 'list'; UI.genre = v; UI.kwOnly = false; UI.limit = 80; render(); scrollTo(0, 0); break;
+    case 'kwonly': UI.kwOnly = !UI.kwOnly; UI.genre = ''; UI.limit = 80; render(); break;
+    case 'kwside': UI.tab = 'list'; UI.kwOnly = true; UI.genre = ''; UI.limit = 80; render(); scrollTo(0, 0); break;
+    case 'open': { const g = findG(id); if (g && !isRead(g)) { markRead(g, true); setTimeout(softRender, 400) } break } // リンクはそのまま開く
+    case 'read': { const g = findG(id); if (g) { markRead(g, !isRead(g)); softRender() } break }
+    case 'save': { const g = findG(id); if (g) { toggleSave(g); softRender() } break }
+    case 'same': UI.open[id] = !UI.open[id]; softRender(); break;
+    case 'more': UI.limit += 80; $('list').innerHTML = listHtml(); break;
+    case 'unread': UI.unread = t.checked; UI.limit = 80; $('list').innerHTML = listHtml(); break;
+    case 'refresh': if (!CONN) { UI.tab = 'settings'; render(); break } loadNews(true); sync(); break;
+    case 'connect': connect(); break;
+    case 'syncNow': sync(); loadNews(false); break;
+    case 'code': openSheet('<h3>ほかの端末用の接続コード</h3><p class="p small">ほかの端末(iPhone・PC)でこのアプリを開き、「設定」の上の欄に貼り付けて「つなぐ」を押します。このコードを知っている人はあなたの中継を使えるので、人には教えないでください。</p><input id="codeBox" readonly value="' + esc(makeCode()) + '"><button class="btn" data-act="copy">コピーする</button><button class="btn sub" data-act="close">閉じる</button>'); break;
+    case 'copy': { const b = $('codeBox'); const done = () => toast('コピーしました'); if (navigator.clipboard) navigator.clipboard.writeText(b.value).then(done, () => { b.select(); document.execCommand('copy'); done() }); else { b.select(); document.execCommand('copy'); done() } break }
+    case 'disconnect':
+      if (!confirm('この端末の接続をやめますか?(既読・あとで読むはこの端末に残ります。スプレッドシートのデータは消えません)')) break;
+      CONN = null; SY = null; N = fixN(null); G = null; ['conn', 'sync', 'news'].forEach(k => LS.del(k)); render(); toast('接続をやめました'); break;
+    case 'ghide': { const h = D.set.hidden.filter(x => x !== v); if (!t.checked) h.push(v); D.set.hidden = h; saveD(); render(); break }
+    case 'gmove': { const gs = genres(), i = +v, j = i + (+t.dataset.d); if (j < 0 || j >= gs.length) break; [gs[i], gs[j]] = [gs[j], gs[i]]; D.set.order = gs; saveD(); render(); break }
+    case 'kadd': addKw(); break;
+    case 'kdel': { const k = D.kw[v]; if (k && confirm('「' + k.w + '」を削除しますか?')) { delete D.kw[v]; saveD(); render() } break }
+    case 'kmove': { const ks = kws(), i = +v, j = i + (+t.dataset.d); if (j < 0 || j >= ks.length) break; [ks[i], ks[j]] = [ks[j], ks[i]]; ks.forEach((k, n) => { if (D.kw[k.id].o !== n + 1) D.kw[k.id] = { w: k.w, o: n + 1 } }); saveD(); render(); break }
+    case 'srcAdd': openSheet(srcForm(null)); break;
+    case 'srcEdit': { const s = N.sources.find(x => x.id === v); if (s) openSheet(srcForm(s)); break }
+    case 'srcSave': srcSave(v); break;
+    case 'srcDel': srcDel(v); break;
+    case 'close': closeSheet(); break;
+    case 'reset':
+      if (!confirm('この端末のデータ(接続・既読・あとで読む・キーワード)をすべて消しますか?スプレッドシートのデータは消えません。')) break;
+      Object.keys(localStorage).filter(k => k.startsWith('news.')).forEach(k => localStorage.removeItem(k)); location.reload(); break;
+  }
+});
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet() });
+document.addEventListener('input', e => { if (e.target.id === 'q') { UI.q = e.target.value; UI.limit = 80; $('list').innerHTML = listHtml() } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'kIn') { e.preventDefault(); addKw() } if (e.key === 'Escape' && !$('sheet').hidden) closeSheet() });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !CONN) return;
+  if (Date.now() - N.got > 10 * 60000) loadNews(false);
+  sync();
+});
+setInterval(() => { if (CONN && document.visibilityState === 'visible') { if (Date.now() - N.got > 15 * 60000) loadNews(false); if (SY && (Object.keys(SY.pending).length || Date.now() - SY.last > 5 * 60000)) sync() } }, 60000);
+
+// ───── 起動 ─────
+pruneRead();
+render();
+if (CONN) { loadNews(false); sync() }
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
