@@ -130,6 +130,54 @@ a.ttl:hover{text-decoration:underline}
 #sheet h3{margin:0 0 6px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw}
 #toast.show{opacity:.94}
+#tabs button:not(.on) .ic.em{filter:grayscale(1);opacity:.55}
+.new{display:inline-block;background:#ef4444;color:#fff;border-radius:4px;padding:0 5px;font-size:10.5px;font-weight:700;line-height:1.6}
+.hpill{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:12px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:6px}
+/* まとめて選ぶ */
+.selrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;font-size:13px;color:var(--sub)}
+.selbtn{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:4px 12px;font-size:13px;color:var(--tx)}
+.selbtn.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.ck{flex:none;align-self:center;display:flex}
+.ck input{width:24px;height:24px;margin:0;accent-color:var(--ac)}
+.card.picked{border-color:var(--ac);background:var(--acbg)}
+#selbar{position:fixed;left:0;right:0;bottom:calc(55px + env(safe-area-inset-bottom));z-index:6;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.12);padding:8px 12px}
+#selbar[hidden]{display:none}
+#selbar .sbt{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+#selbar .sbt b{flex:1}
+#selbar button{border:1px solid var(--line);background:none;border-radius:16px;padding:6px 12px;font-size:13.5px;color:var(--tx)}
+#selbar .sba{display:flex;gap:6px;flex-wrap:wrap}
+#selbar .sba button{background:var(--acbg);color:var(--ac);border-color:var(--ac);font-weight:600}
+@media (min-width:900px){#selbar{bottom:0;padding-left:calc(max(0px,(100vw - 1180px) / 2) + 262px)}}
+body.selmode .acts,body.selmode .hint,body.selmode .same{display:none}
+body.selmode main{padding-bottom:calc(180px + env(safe-area-inset-bottom))}
+body.selmode #toast{bottom:calc(175px + env(safe-area-inset-bottom))}
+/* 記録 */
+.stk{border-radius:18px;padding:18px;color:#fff;background:linear-gradient(135deg,#fb923c,#e11d48);display:flex;gap:14px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.14);margin:2px 0 12px}
+.stk.zero{background:linear-gradient(135deg,#94a3b8,#475569)}
+.stk .fl{width:86px;height:86px;flex:none}
+.stk .fl svg{width:100%;height:100%;display:block}
+.stk .big{font-size:46px;font-weight:900;line-height:1}
+.stk .big small{font-size:18px;font-weight:700;margin-left:4px}
+.stk .cap{font-size:13px;opacity:.95}
+.stk .msg{font-size:13px;margin-top:6px}
+.dots{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.7)}
+.dots i.on{background:#fde047;border-color:#fde047}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-size:12px;color:var(--sub)}
+.stat b{display:block;font-size:22px;color:var(--tx)}
+.calh{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;max-width:420px;margin:0 auto}
+.cal i{font-style:normal;font-size:11px;color:var(--sub)}
+.cal span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:13px}
+.cal .some{background:#fed7aa;color:#7c2d12}
+.cal .ok{background:linear-gradient(135deg,#fb923c,#e11d48);color:#fff;font-weight:700}
+.cal .today{box-shadow:0 0 0 2px var(--ac)}
+.cal .fut{opacity:.35}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px 6px;text-align:center}
+.bdg svg{width:50px;height:58px;display:block;margin:0 auto 2px}
+.bdg div{font-size:11.5px;color:var(--sub)}
+.bdg b{display:block;font-size:12.5px;color:var(--tx)}
 #toast.act{pointer-events:auto;display:flex;align-items:center;white-space:nowrap}
 #toast button{border:0;background:none;color:#7dd3fc;font-weight:700;margin-left:10px;padding:2px 4px;font-size:14px}
 </style>
@@ -144,8 +192,10 @@ a.ttl:hover{text-decoration:underline}
   <button data-act="tab" data-v="today" data-tab="today"><span class="ic">☀︎</span>今日</button>
   <button data-act="tab" data-v="list" data-tab="list"><span class="ic">☰</span>一覧</button>
   <button data-act="tab" data-v="saved" data-tab="saved"><span class="ic">☆</span>保存</button>
+  <button data-act="tab" data-v="streak" data-tab="streak"><span class="ic em">🔥</span>記録</button>
   <button data-act="tab" data-v="settings" data-tab="settings"><span class="ic">⚙︎</span>設定</button>
 </nav>
+<div id="selbar" hidden></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gMed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d3c0"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
 <linearGradient id="gChip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
@@ -156,6 +206,8 @@ a.ttl:hover{text-decoration:underline}
 <linearGradient id="gBaby" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbb6d6"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
 <linearGradient id="gSpace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
 <linearGradient id="gNews" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7a7a"/><stop offset="1" stop-color="#dc2626"/></linearGradient>
+<linearGradient id="gFire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#dc2626"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
 <linearGradient id="gDef" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9aa8bb"/><stop offset="1" stop-color="#475569"/></linearGradient>
 </defs></svg>
 <div id="sheet" hidden><div id="sheetBox"></div></div>
@@ -163,8 +215,8 @@ a.ttl:hover{text-decoration:underline}
 <script>
 'use strict';
 // ニュースアプリ。index.html を変えたら APP_VER と sw.js の VERSION を両方上げる。
-const APP_VER = '3';
-const TABS = [['today', '☀︎', '今日のまとめ'], ['list', '☰', '一覧'], ['saved', '☆', 'あとで読む'], ['settings', '⚙︎', '設定']];
+const APP_VER = '4';
+const TABS = [['today', '☀︎', '今日のまとめ'], ['list', '☰', '一覧'], ['saved', '☆', 'あとで読む'], ['streak', '🔥', '継続の記録'], ['settings', '⚙︎', '設定']];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -189,16 +241,18 @@ const LS = {
   del(k) { localStorage.removeItem('news.' + k) }
 };
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-function fixSet(s) { s = obj(s); const a = v => Array.isArray(v) ? v.map(String).slice(0, 200) : []; return { order: a(s.order), hidden: a(s.hidden), forget: a(s.forget) } }
-function fixD(d) { d = obj(d); return { read: obj(d.read), saved: obj(d.saved), kw: obj(d.kw), no: obj(d.no), set: fixSet(d.set) } }
+function fixSet(s) { s = obj(s); const a = v => Array.isArray(v) ? v.map(String).slice(0, 200) : []; return { order: a(s.order), hidden: a(s.hidden), forget: a(s.forget), goal: [1, 3, 5, 10].includes(+s.goal) ? +s.goal : 3 } }
+function fixD(d) { d = obj(d); return { read: obj(d.read), saved: obj(d.saved), kw: obj(d.kw), no: obj(d.no), days: obj(d.days), set: fixSet(d.set) } }
 function fixN(n) { n = obj(n); return { items: Array.isArray(n.items) ? n.items : [], sources: Array.isArray(n.sources) ? n.sources : [], stamp: n.stamp || 0, fetched: n.fetched || 0, got: n.got || 0 } }
 
 let CONN = LS.get('conn', null);           // 中継の {url, key}
 let SY = CONN ? LS.get('sync', null) : null; // 同期の記録 {since, known, pending, last}
 if (CONN && !SY) SY = { since: 0, known: {}, pending: {}, last: 0 };
-let D = fixD(LS.get('data', null));        // 既読 read{id:時刻} / あとで読む saved{id:記事} / キーワード kw{id:{w,o}} / 興味なし no{id:{t,m,g,w,at}} / 設定 set
+let D = fixD(LS.get('data', null));        // 既読 read{id:時刻} / あとで読む saved{id:記事} / キーワード kw{id:{w,o}} / 興味なし no{id:{t,m,g,w,at}} / 読んだ日 days{'2026-12-06':{c:{端末:件数}}} / 設定 set
 let N = fixN(LS.get('news', null));        // 中継から受け取った記事と取得元
-const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {}, showLow: false };
+const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {}, showLow: false, sel: null, calOff: 0 };
+const DEV = LS.get('dev', '') || (() => { const v = uid(); LS.set('dev', v); return v })(); // この端末の印(読んだ数を端末ごとに数えて合計するため)
+let prevSeen = LS.get('seen', 0); // 前にアプリを閉じた時刻(それより後に届いた記事に NEW を付ける)
 let G = null, KW = [], NG = null;
 let syncing = false, syncAgain = false, syncErr = '', syncTimer = 0, newsBusy = false, newsErr = '';
 
@@ -212,6 +266,7 @@ function recs() {
   for (const id in D.saved) m['b:' + id] = D.saved[id];
   for (const id in D.kw) m['k:' + id] = D.kw[id];
   for (const id in D.no) m['n:' + id] = D.no[id];
+  for (const id in D.days) m['d:' + id] = D.days[id];
   m['s:settings'] = D.set;
   return m;
 }
@@ -241,6 +296,15 @@ function applyRemote(list) {
   const K = SY.known; let changed = false;
   (list || []).forEach(c => {
     const k = c.kind + ':' + c.id, loc = K[k];
+    if (c.kind === 'd') { // 読んだ日: 端末ごとの数の大きいほうを合わせる(どちらの端末の分も消えないように)
+      if (c.del) return;
+      const rc = obj(obj(c.data).c), mine = obj(obj(D.days[c.id]).c), m = Object.assign({}, rc);
+      for (const dv in mine) m[dv] = Math.max(+m[dv] || 0, +mine[dv] || 0);
+      D.days[c.id] = { c: m }; changed = true;
+      if (Object.keys(m).some(dv => m[dv] !== rc[dv])) { const t = Date.now(); K[k] = [hsh(JSON.stringify(D.days[c.id])), t]; SY.pending[k] = t }
+      else { delete SY.pending[k]; K[k] = [hsh(JSON.stringify(D.days[c.id])), Math.max(c.u, loc ? loc[1] : 0)] }
+      return;
+    }
     if (loc && loc[1] >= c.u) return; // こちらのほうが新しい(または同じ)
     let val;
     if (c.kind === 'r') { if (c.del) delete D.read[c.id]; else { D.read[c.id] = c.u; val = 1 } }
@@ -293,7 +357,11 @@ function pruneRead() {
 // ───── 記事の取得 ─────
 function applyNews(r) {
   if (r.same) N.got = Date.now();
-  else { N = { items: r.items || [], sources: r.sources || [], stamp: r.stamp || 0, fetched: r.fetched || 0, got: Date.now() }; G = null }
+  else {
+    const old = new Map(N.items.map(x => [x.id, x.nw || 0])), first = !N.items.length, t = Date.now();
+    const items = (r.items || []).map(x => Object.assign(x, { nw: old.has(x.id) ? old.get(x.id) : first ? 0 : t }));
+    N = { items, sources: r.sources || [], stamp: r.stamp || 0, fetched: r.fetched || 0, got: t }; G = null;
+  }
   LS.set('news', N);
 }
 async function loadNews(refresh) {
@@ -348,6 +416,7 @@ function findG(id) {
   return { id, top: x, items: [x], g: s.g, media: 1, hay: '' };
 }
 const isRead = g => g.items.some(x => D.read[x.id]);
+const isNew = g => !isRead(g) && g.items.some(x => (x.nw || 0) > prevSeen);
 const isSaved = g => g.items.some(x => D.saved[x.id]);
 const kwHit = g => KW.some(ws => ws.every(w => g.hay.includes(w)));
 function genres() {
@@ -383,22 +452,78 @@ function penalty(g) {
   return p;
 }
 const isNo = g => g.items.some(x => D.no[x.id]);
+const noRec = g => { const x = g.top; return { t: (x.e && x.j) ? x.j : x.t, m: x.m, g: g.g, w: tokens(x.t + ' ' + (x.j || '')), at: Date.now() } };
 function markNo(g) {
-  const x = g.top, id = x.id;
-  D.no[id] = { t: (x.e && x.j) ? x.j : x.t, m: x.m, g: g.g, w: tokens(x.t + ' ' + (x.j || '')), at: Date.now() };
+  const id = g.top.id;
+  D.no[id] = noRec(g);
   saveD(); NG = null;
   toast('興味なしにしました', '元に戻す', () => { delete D.no[id]; saveD(); NG = null; softRender() });
 }
 
 function markRead(g, on) {
-  if (on) g.items.forEach(x => { if (!D.read[x.id]) D.read[x.id] = Date.now() });
+  if (on) { if (!isRead(g)) countRead(); g.items.forEach(x => { if (!D.read[x.id]) D.read[x.id] = Date.now() }) }
   else g.items.forEach(x => { delete D.read[x.id] });
   saveD();
 }
+const saveRec = g => { const x = g.top; return { t: x.t, j: x.j || '', l: x.l, m: x.m, d: x.d, g: g.g, e: x.e ? 1 : 0, at: Date.now() } };
 function toggleSave(g) {
   if (isSaved(g)) { g.items.forEach(x => { delete D.saved[x.id] }); toast('あとで読むから外しました') }
-  else { const x = g.top; D.saved[x.id] = { t: x.t, j: x.j || '', l: x.l, m: x.m, d: x.d, g: g.g, e: x.e ? 1 : 0, at: Date.now() }; toast('あとで読むに入れました') }
+  else { D.saved[g.top.id] = saveRec(g); toast('あとで読むに入れました') }
   saveD();
+}
+
+// ───── 継続の記録(1日に読んだ数。記事を開くか「✓ 既読にする」で1件。まとめて既読は数えない) ─────
+const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const dayTotal = k => Object.values(obj(obj(D.days[k]).c)).reduce((a, b) => a + (+b || 0), 0);
+function countRead() {
+  const k = dayKey(new Date()), before = dayTotal(k), r = { c: Object.assign({}, obj(obj(D.days[k]).c)) };
+  r.c[DEV] = (+r.c[DEV] || 0) + 1; D.days[k] = r;
+  const goal = D.set.goal;
+  if (before < goal && before + 1 >= goal) setTimeout(() => toast('🎉 今日の目標達成!🔥 ' + streakInfo().cur + '日連続'), 500);
+}
+function streakInfo() {
+  const goal = D.set.goal, ok = k => dayTotal(k) >= goal, d = new Date(), today = dayKey(d), todayOk = ok(today);
+  let cur = 0;
+  if (!todayOk) d.setDate(d.getDate() - 1); // 今日がまだでも、昨日まで続いていれば途切れていない
+  while (ok(dayKey(d))) { cur++; d.setDate(d.getDate() - 1) }
+  const keys = Object.keys(D.days).filter(ok).sort();
+  let best = 0, run = 0, prev = null;
+  keys.forEach(k => { const t = Date.parse(k + 'T00:00:00'); run = prev !== null && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; prev = t; best = Math.max(best, run) });
+  return { cur, best: Math.max(best, cur), total: keys.length, todayOk, todayN: dayTotal(today), goal };
+}
+
+// ───── まとめて選ぶ ─────
+function pick(id, on, el) {
+  if (!UI.sel) return;
+  if (on) UI.sel.add(id); else UI.sel.delete(id);
+  const a = el && el.closest('article'); if (a) { a.classList.toggle('picked', on); const c = a.querySelector('.ck input'); if (c) c.checked = on }
+  updBar();
+}
+const shownCards = () => [...document.querySelectorAll('#main article.card[data-id]')].map(a => a.dataset.id);
+const selBtn = () => '<button class="selbtn' + (UI.sel ? ' on' : '') + '" data-act="selmode">☑ ' + (UI.sel ? '選ぶのをやめる' : 'まとめて選ぶ') + '</button>';
+function updBar() {
+  const b = $('selbar'); document.body.classList.toggle('selmode', !!UI.sel);
+  if (!UI.sel) { b.hidden = true; b.innerHTML = ''; return }
+  const ids = shownCards(), allOn = ids.length > 0 && ids.every(i => UI.sel.has(i)), sv = UI.tab === 'saved';
+  b.hidden = false;
+  b.innerHTML = '<div class="sbt"><b>' + UI.sel.size + '件 選択中</b><button data-act="selall">' + (allOn ? '選択を解除' : 'すべて選択') + '</button><button data-act="selmode">やめる</button></div>' +
+    '<div class="sba"><button data-act="bulk" data-v="read">✓ 既読にする</button><button data-act="bulk" data-v="unread">↩ 未読に戻す</button>' +
+    (sv ? '<button data-act="bulk" data-v="unsave">☆ 保存から外す</button>' : '<button data-act="bulk" data-v="save">☆ あとで読む</button><button data-act="bulk" data-v="no">✕ 興味なし</button>') + '</div>';
+}
+function bulk(op) {
+  const gs = [...UI.sel].map(findG).filter(Boolean);
+  if (!gs.length) { toast('記事を選んでください'); return }
+  const snap = { read: Object.assign({}, D.read), saved: Object.assign({}, D.saved), no: Object.assign({}, D.no) };
+  gs.forEach(g => {
+    if (op === 'read') g.items.forEach(x => { if (!D.read[x.id]) D.read[x.id] = Date.now() });
+    else if (op === 'unread') g.items.forEach(x => { delete D.read[x.id] });
+    else if (op === 'save') { if (!isSaved(g)) D.saved[g.top.id] = saveRec(g) }
+    else if (op === 'unsave') { g.items.forEach(x => { delete D.saved[x.id] }); delete D.saved[g.id] }
+    else if (op === 'no') { if (!isNo(g)) D.no[g.top.id] = noRec(g) }
+  });
+  saveD(); NG = null; UI.sel = null; render();
+  const label = { read: '既読にしました', unread: '未読に戻しました', save: 'あとで読むに入れました', unsave: '保存から外しました', no: '興味なしにしました' }[op];
+  toast(gs.length + '件を' + label, '元に戻す', () => { D.read = snap.read; D.saved = snap.saved; D.no = snap.no; saveD(); NG = null; render() });
 }
 
 // ───── 今日のまとめ(新しさ+複数の媒体が報じた+登録キーワード で点数) ─────
@@ -418,8 +543,9 @@ function todayPick() {
 // ───── 画面 ─────
 function card(g, savedView) {
   const x = g.top, read = isRead(g), saved = isSaved(g), en = !!x.e, tr = en && x.j, n = g.items.length - 1, op = UI.open[g.id], id = esc(g.id);
-  let h = '<article class="card' + (read ? ' read' : '') + '"><div class="cm"><div class="ill">' + art(g.g) + '</div><div class="cb">';
-  h += '<div class="meta"><span class="gn">' + esc(g.g) + '</span><span>' + esc(x.m) + '</span><span>' + ago(x.d) + '</span>' + (tr ? '<span class="mt">機械翻訳</span>' : '') + '</div>';
+  const pk = UI.sel && UI.sel.has(g.id);
+  let h = '<article class="card' + (read ? ' read' : '') + (pk ? ' picked' : '') + '" data-id="' + id + '"><div class="cm">' + (UI.sel ? '<label class="ck"><input type="checkbox" data-act="pick" data-id="' + id + '"' + (pk ? ' checked' : '') + ' aria-label="選ぶ"></label>' : '') + '<div class="ill">' + art(g.g) + '</div><div class="cb">';
+  h += '<div class="meta">' + (!savedView && isNew(g) ? '<span class="new">NEW</span>' : '') + '<span class="gn">' + esc(g.g) + '</span><span>' + esc(x.m) + '</span><span>' + ago(x.d) + '</span>' + (tr ? '<span class="mt">機械翻訳</span>' : '') + '</div>';
   h += '<a class="ttl" href="' + esc(safeUrl(x.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '">' + esc(tr ? x.j : x.t) + '</a>';
   if (tr) h += '<div class="orig" lang="en">' + esc(x.t) + '</div>';
   if (x.x && !en) h += '<p class="desc">' + esc(x.x) + '</p>';
@@ -483,11 +609,12 @@ function vToday() {
   if (!G.list.length) return noNews();
   const pick = todayPick(), d = new Date(), hr = d.getHours(), nRead = pick.filter(isRead).length;
   const k = hr >= 4 && hr < 10 ? 'morning' : hr >= 10 && hr < 17 ? 'day' : 'night';
-  const hello = { morning: 'おはようございます', day: 'こんにちは', night: 'こんばんは' }[k];
+  const hello = { morning: 'おはようございます', day: 'こんにちは', night: 'こんばんは' }[k], st = streakInfo();
   const msg = !pick.length ? '' : nRead >= pick.length ? '今日のまとめは全部読みました!' : nRead ? 'あと ' + (pick.length - nRead) + ' 件です' : '気になる記事から読んでみましょう';
-  let h = '<div class="hero ' + k + '"><div class="ht"><div class="hg">' + hello + '</div><div class="hdt">' + (d.getMonth() + 1) + '月' + d.getDate() + '日(' + '日月火水木金土'[d.getDay()] + ')のまとめ</div>' +
+  let h = '<div class="hero ' + k + '"><div class="ht"><div class="hg">' + hello + '<button class="hpill" data-act="tab" data-v="streak">🔥 ' + (st.cur ? st.cur + '日連続' : '記録') + '</button></div><div class="hdt">' + (d.getMonth() + 1) + '月' + d.getDate() + '日(' + '日月火水木金土'[d.getDay()] + ')のまとめ</div>' +
     '<div class="pb"><i style="width:' + (pick.length ? Math.round(nRead / pick.length * 100) : 0) + '%"></i></div><div class="hs">読んだ ' + nRead + ' / ' + pick.length + '　' + msg + '</div></div><div class="hi">' + heroArt(k) + '</div></div>';
   if (!pick.length) return h + '<p class="empty">この2日間の新しい記事はありません</p>';
+  h += '<div class="selrow"><span>今日の目標 ' + Math.min(st.todayN, st.goal) + ' / ' + st.goal + ' 件' + (st.todayOk ? ' 🎉' : '') + '</span>' + selBtn() + '</div>';
   const by = {}; pick.forEach(g => (by[g.g] = by[g.g] || []).push(g));
   genres().forEach(gn => { if (by[gn]) h += '<h3 class="gh">' + ic(gn) + esc(gn) + '</h3>' + by[gn].map(g => card(g)).join('') });
   return h + '<button class="btn sub" data-act="tab" data-v="list">新着をすべて見る</button>';
@@ -499,7 +626,9 @@ function listItems() {
 function listHtml() {
   const all = listItems(), low = UI.showLow ? [] : all.filter(g => penalty(g) >= LOW), L = UI.showLow ? all : all.filter(g => penalty(g) < LOW);
   if (!L.length && !low.length) return '<p class="empty">条件に合う記事はありません</p>';
-  let h = L.slice(0, UI.limit).map(g => card(g)).join('');
+  const nNew = L.filter(isNew).length;
+  let h = '<div class="selrow"><span>' + L.length + '件' + (nNew ? '・<span class="new">NEW</span> ' + nNew + '件' : '') + '</span>' + selBtn() + '</div>';
+  h += L.slice(0, UI.limit).map(g => card(g)).join('');
   if (L.length > UI.limit) h += '<button class="btn sub" data-act="more">もっと見る(残り ' + (L.length - UI.limit) + '件)</button>';
   if (low.length) h += '<button class="lowbtn" data-act="showlow">興味が薄そうな記事 ' + low.length + '件を表示する<br><span class="small">「興味なし」を押した記事とよく似た言葉を含む記事です</span></button>';
   else if (UI.showLow && all.some(g => penalty(g) >= LOW)) h += '<button class="lowbtn" data-act="showlow">興味が薄そうな記事をたたむ</button>';
@@ -518,7 +647,41 @@ function vSaved() {
   const L = Object.keys(D.saved).map(id => Object.assign({ id }, D.saved[id])).sort((a, b) => (b.at || 0) - (a.at || 0));
   let h = '<div class="hd"><h2>あとで読む</h2><span>' + L.length + '件</span></div>';
   if (!L.length) return h + '<p class="empty">記事の「☆ あとで読む」を押すと、ここに残ります。<br>元の記事が一覧から消えても、ここには残ります。</p>';
+  h += '<div class="selrow"><span></span>' + selBtn() + '</div>';
   return h + L.map(s => card({ id: s.id, top: s, items: [s], g: s.g, media: 1 }, true)).join('');
+}
+const FIRE = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3c4 11 17 17 17 34a17 17 0 0 1-34 0c0-9 4-13 8-17 0 6 3 10 6 10-2-11 1-20 3-27z" fill="url(#gFire)" stroke="#fff" stroke-width="2.5"/><path d="M32 31c3 6 10 8 10 17a10 10 0 0 1-20 0c0-5 3-9 5-11 0 3 2 6 4 6-1-5 0-9 1-12z" fill="#fde047"/><circle cx="27" cy="46" r="1.8" fill="#7c2d12"/><circle cx="37" cy="46" r="1.8" fill="#7c2d12"/><path d="M29 51q3 3 6 0" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const BADGES = [[3, '3日'], [7, '1週間'], [14, '2週間'], [30, '1か月'], [60, '2か月'], [100, '100日'], [200, '200日'], [365, '1年']];
+function medal(on, n) {
+  return '<svg viewBox="0 0 50 58" aria-hidden="true"><path d="M13 2h9l5 16h-9zM37 2h-9l-5 16h9z" fill="' + (on ? '#ef4444' : '#cbd5e1') + '"/>' +
+    '<circle cx="25" cy="36" r="18" fill="' + (on ? 'url(#gGold)' : '#e2e8f0') + '" stroke="' + (on ? '#d97706' : '#cbd5e1') + '" stroke-width="2.5"/>' +
+    (on ? '<circle cx="25" cy="36" r="13" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/>' : '') +
+    '<text x="25" y="' + (n > 99 ? 40 : 41) + '" text-anchor="middle" font-size="' + (n > 99 ? 12 : 15) + '" font-weight="800" fill="' + (on ? '#7c2d12' : '#94a3b8') + '">' + n + '</text></svg>';
+}
+function vStreak() {
+  const s = streakInfo(), left = Math.max(0, s.goal - s.todayN);
+  const msg = s.todayOk ? '今日の目標は達成!明日もつづけよう' : s.cur ? '今日あと ' + left + ' 件読むと ' + (s.cur + 1) + ' 日連続!' : '今日 ' + s.goal + ' 件読んで、1日目をはじめよう';
+  let h = '<div class="stk' + (s.cur ? '' : ' zero') + '"><div class="fl">' + FIRE + '</div><div><div class="cap">連続で読んだ日数</div><div class="big">' + s.cur + '<small>日</small></div>' +
+    '<div class="dots">' + Array.from({ length: s.goal }, (_, i) => '<i class="' + (i < s.todayN ? 'on' : '') + '"></i>').join('') + '</div><div class="msg">' + msg + '</div></div></div>';
+  h += '<div class="stats"><div class="stat"><b>' + s.best + '</b>最長(日)</div><div class="stat"><b>' + s.total + '</b>達成した日</div><div class="stat"><b>' + s.todayN + '</b>今日読んだ</div></div>';
+  // カレンダー
+  const now = new Date(), base = new Date(now.getFullYear(), now.getMonth() + UI.calOff, 1), y = base.getFullYear(), m = base.getMonth(), tk = dayKey(now), days = new Date(y, m + 1, 0).getDate();
+  let cal = '', mOk = 0;
+  for (let i = 0; i < base.getDay(); i++) cal += '<span></span>';
+  for (let d = 1; d <= days; d++) {
+    const k = y + '-' + pad(m + 1) + '-' + pad(d), n = dayTotal(k), ok = n >= s.goal; if (ok) mOk++;
+    cal += '<span class="' + (ok ? 'ok' : n ? 'some' : '') + (k === tk ? ' today' : '') + (k > tk ? ' fut' : '') + '" title="' + n + '件">' + d + '</span>';
+  }
+  h += '<section class="box"><div class="calh"><button class="ib" data-act="cal" data-d="-1" aria-label="前の月">‹</button><b>' + y + '年' + (m + 1) + '月<span class="small sub">(達成 ' + mOk + '日)</span></b><button class="ib" data-act="cal" data-d="1"' + (UI.calOff >= 0 ? ' disabled' : '') + ' aria-label="次の月">›</button></div>' +
+    '<div class="cal">' + '日月火水木金土'.split('').map(w => '<i>' + w + '</i>').join('') + cal + '</div>' +
+    '<p class="p small sub" style="text-align:center;margin-top:10px"><span style="color:#e11d48">●</span> 目標達成　<span style="color:#fdba74">●</span> 少し読んだ</p></section>';
+  // バッジ
+  h += '<section class="box"><h3>バッジ</h3><p class="p small sub">最長の連続日数でもらえます。</p><div class="bdg">' +
+    BADGES.map(b => { const on = s.best >= b[0]; return '<div>' + medal(on, b[0]) + '<b>' + b[1] + '</b>' + (on ? 'GET!' : 'あと ' + (b[0] - s.best) + '日') + '</div>' }).join('') + '</div></section>';
+  // 目標
+  h += '<section class="box"><h3>1日の目標</h3><p class="p small sub">記事を開くか「✓ 既読にする」を押すと1件と数えます(まとめて既読にした分は数えません)。iPhone と PC で読んだ数は合計されます。目標を変えると、過去の日も新しい目標で数え直します。</p><div class="chips">' +
+    [1, 3, 5, 10].map(n => '<button class="chip' + (s.goal === n ? ' on' : '') + '" data-act="goal" data-v="' + n + '">' + n + '件</button>').join('') + '</div></section>';
+  return h;
 }
 function vSettings() {
   let h = '<div class="hd"><h2>設定</h2></div>';
@@ -537,7 +700,9 @@ function vSettings() {
     '<li>見出しを押すと、元のサイトで記事を読めます(既読になります)。このアプリは見出し・短い説明だけを表示し、本文は取り込みません。</li>' +
     '<li>英語の記事は見出しだけ機械翻訳しています。本文は、iPhone の Safari ならアドレス欄の「ぁあ」→「Webサイトを翻訳」、PC の Chrome・Edge なら右クリック →「日本語に翻訳」で読めます。</li>' +
     '<li>中継は1時間ごとに新しい記事を集めます。右上の ↻ で今すぐ集めることもできます。</li>' +
-    '<li>既読・あとで読む・登録キーワード・ジャンルの順番は、つないだ端末どうしで同期されます。</li></ul></section>';
+    '<li>既読・あとで読む・登録キーワード・ジャンルの順番・興味なし・継続の記録は、つないだ端末どうしで同期されます。</li>' +
+    '<li>「☑ まとめて選ぶ」で記事を選び、まとめて既読・あとで読む・興味なしにできます(カードのどこを押しても選べます)。</li>' +
+    '<li>前に開いたときより後に届いた記事には <span class="new">NEW</span> が付きます。</li></ul></section>';
   h += '<section class="box"><h3>この端末のデータ</h3><p class="p small sub">版 ' + APP_VER + ' / 既読の記録 ' + Object.keys(D.read).length + '件 / あとで読む ' + Object.keys(D.saved).length + '件</p><button class="btn danger" data-act="reset">この端末のデータをすべて消す</button></section>';
   return h;
 }
@@ -618,13 +783,15 @@ function render() {
   if (!NG) NG = buildNo();
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
   renderSide(); updTop();
-  $('main').innerHTML = UI.tab === 'today' ? vToday() : UI.tab === 'list' ? vList() : UI.tab === 'saved' ? vSaved() : vSettings();
+  $('main').innerHTML = UI.tab === 'today' ? vToday() : UI.tab === 'list' ? vList() : UI.tab === 'saved' ? vSaved() : UI.tab === 'streak' ? vStreak() : vSettings();
+  updBar();
 }
+function setList() { const l = $('list'); if (l) l.innerHTML = listHtml(); updBar() }
 // 入力中は書き換えない(打っている文字が消えないように)
 function softRender() {
   const a = document.activeElement;
   if (a && /INPUT|TEXTAREA/.test(a.tagName) && a.id !== 'q' && ($('main').contains(a) || $('sheet').contains(a))) return;
-  if (a && a.id === 'q') { if (!G) G = buildGroups(); if (!NG) NG = buildNo(); renderSide(); const l = $('list'); if (l) l.innerHTML = listHtml(); return }
+  if (a && a.id === 'q') { if (!G) G = buildGroups(); if (!NG) NG = buildNo(); renderSide(); setList(); return }
   render();
 }
 function updTop() {
@@ -692,11 +859,18 @@ function addKw() {
 // ───── 操作 ─────
 document.addEventListener('click', e => {
   if (e.target.id === 'toastBtn') { const f = toastFn; hideToast(); if (f) f(); return }
+  if (UI.sel && !e.target.closest('a,button,input,label')) { const c = e.target.closest('#main article.card[data-id]'); if (c) { pick(c.dataset.id, !UI.sel.has(c.dataset.id), c); return } } // 選ぶときはカードのどこを押してもよい
   const t = e.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, v = t.dataset.v, id = t.dataset.id;
   switch (a) {
-    case 'tab': UI.tab = v; UI.limit = 80; render(); scrollTo(0, 0); break;
-    case 'genre': UI.tab = 'list'; UI.genre = v; UI.kwOnly = false; UI.limit = 80; render(); scrollTo(0, 0); break;
+    case 'tab': UI.tab = v; UI.limit = 80; UI.sel = null; UI.calOff = 0; render(); scrollTo(0, 0); break;
+    case 'pick': pick(id, t.checked, t); break;
+    case 'selmode': UI.sel = UI.sel ? null : new Set(); render(); break;
+    case 'selall': { const ids = shownCards(); if (ids.length && ids.every(i => UI.sel.has(i))) ids.forEach(i => UI.sel.delete(i)); else ids.forEach(i => UI.sel.add(i)); render(); break }
+    case 'bulk': bulk(v); break;
+    case 'goal': D.set.goal = +v; saveD(); render(); break;
+    case 'cal': UI.calOff = Math.min(0, UI.calOff + (+t.dataset.d)); render(); break;
+    case 'genre': if (UI.tab !== 'list') UI.sel = null; UI.tab = 'list'; UI.genre = v; UI.kwOnly = false; UI.limit = 80; render(); scrollTo(0, 0); break;
     case 'kwonly': UI.kwOnly = !UI.kwOnly; UI.genre = ''; UI.limit = 80; render(); break;
     case 'kwside': UI.tab = 'list'; UI.kwOnly = true; UI.genre = ''; UI.limit = 80; render(); scrollTo(0, 0); break;
     case 'open': { const g = findG(id); if (g && !isRead(g)) { markRead(g, true); setTimeout(softRender, 400) } break } // リンクはそのまま開く
@@ -707,9 +881,9 @@ document.addEventListener('click', e => {
     case 'unno': delete D.no[v]; saveD(); NG = null; render(); toast('戻しました'); break;
     case 'forget': { const add = w => { if (!D.set.forget.includes(w)) D.set.forget.push(w) }; add(v); if (/^[一-龥]{4,}$/.test(v)) for (let i = 0; i + 2 <= v.length; i++) add(v.slice(i, i + 2)); saveD(); NG = null; render(); break }
     case 'noclear': if (!confirm('興味なしの記録をすべて消しますか?(消した記事はまた表示されます。つないだ端末からも消えます)')) break; D.no = {}; D.set.forget = []; saveD(); NG = null; render(); toast('消しました'); break;
-    case 'showlow': UI.showLow = !UI.showLow; $('list').innerHTML = listHtml(); break;
-    case 'more': UI.limit += 80; $('list').innerHTML = listHtml(); break;
-    case 'unread': UI.unread = t.checked; UI.limit = 80; $('list').innerHTML = listHtml(); break;
+    case 'showlow': UI.showLow = !UI.showLow; setList(); break;
+    case 'more': UI.limit += 80; setList(); break;
+    case 'unread': UI.unread = t.checked; UI.limit = 80; setList(); break;
     case 'refresh': if (!CONN) { UI.tab = 'settings'; render(); break } loadNews(true); sync(); break;
     case 'connect': connect(); break;
     case 'syncNow': sync(); loadNews(false); break;
@@ -734,10 +908,13 @@ document.addEventListener('click', e => {
   }
 });
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet() });
-document.addEventListener('input', e => { if (e.target.id === 'q') { UI.q = e.target.value; UI.limit = 80; $('list').innerHTML = listHtml() } });
+document.addEventListener('input', e => { if (e.target.id === 'q') { UI.q = e.target.value; UI.limit = 80; setList() } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'kIn') { e.preventDefault(); addKw() } if (e.key === 'Escape' && !$('sheet').hidden) closeSheet() });
+addEventListener('pagehide', () => LS.set('seen', Date.now()));
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || !CONN) return;
+  if (document.visibilityState === 'hidden') { LS.set('seen', Date.now()); return }
+  const ps = prevSeen; prevSeen = LS.get('seen', prevSeen); if (ps !== prevSeen) softRender();
+  if (!CONN) return;
   if (Date.now() - N.got > 10 * 60000) loadNews(false);
   sync();
 });
