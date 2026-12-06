@@ -50,6 +50,9 @@ h3.gh{font-size:14px;color:var(--ac);margin:18px 2px 8px;padding-left:8px;border
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
 .meta{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12px;color:var(--sub);margin-bottom:3px}
 .gn{color:var(--ac);font-weight:600}
+.md{display:inline-flex;align-items:center;gap:5px}
+.mi{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;color:#fff;font-size:10.5px;font-weight:700;line-height:1;flex:none}
+.same a span .mi{display:inline-flex;width:15px;height:15px;font-size:9px;margin-right:4px;vertical-align:-2px}
 .mt{display:inline-block;background:var(--chip);color:var(--sub);border-radius:4px;padding:0 5px;font-size:11px;font-weight:400}
 a.ttl{display:block;color:var(--tx);font-weight:700;font-size:16.5px;line-height:1.45;text-decoration:none;word-break:break-word}
 a.ttl:hover{text-decoration:underline}
@@ -125,7 +128,7 @@ a.ttl:hover{text-decoration:underline}
 <script>
 'use strict';
 // ニュースアプリ。index.html を変えたら APP_VER と sw.js の VERSION を両方上げる。
-const APP_VER = '1';
+const APP_VER = '2';
 const TABS = [['today', '☀︎', '今日のまとめ'], ['list', '☰', '一覧'], ['saved', '☆', 'あとで読む'], ['settings', '⚙︎', '設定']];
 
 const $ = id => document.getElementById(id);
@@ -346,16 +349,23 @@ function todayPick() {
 function card(g) {
   const x = g.top, read = isRead(g), saved = isSaved(g), en = !!x.e, tr = en && x.j, n = g.items.length - 1, op = UI.open[g.id], id = esc(g.id);
   let h = '<article class="card' + (read ? ' read' : '') + '">';
-  h += '<div class="meta"><span class="gn">' + esc(g.g) + '</span><span>' + esc(x.m) + '</span><span>' + ago(x.d) + '</span>' + (tr ? '<span class="mt">機械翻訳</span>' : '') + '</div>';
+  h += '<div class="meta"><span class="gn">' + esc(g.g) + '</span><span class="md">' + mediaIcon(x.m) + esc(x.m) + '</span><span>' + ago(x.d) + '</span>' + (tr ? '<span class="mt">機械翻訳</span>' : '') + '</div>';
   h += '<a class="ttl" href="' + esc(safeUrl(x.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '">' + esc(tr ? x.j : x.t) + '</a>';
   if (tr) h += '<div class="orig" lang="en">' + esc(x.t) + '</div>';
   if (x.x && !en) h += '<p class="desc">' + esc(x.x) + '</p>';
   h += '<div class="acts"><button data-act="save" data-id="' + id + '" class="' + (saved ? 'on' : '') + '">' + (saved ? '★ 保存済み' : '☆ あとで読む') + '</button>' +
-    '<button data-act="read" data-id="' + id + '">' + (read ? '未読に戻す' : '既読にする') + '</button>' +
-    (n > 0 ? '<button data-act="same" data-id="' + id + '" class="' + (op ? 'on' : '') + '">＋同じ話題 ' + n + '件</button>' : '') + '</div>';
-  if (n > 0 && op) h += '<div class="same">' + g.items.slice(1).map(i => '<a href="' + esc(safeUrl(i.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '"><span>' + esc(i.m) + '・' + ago(i.d) + '</span>' + esc(i.e && i.j ? i.j : i.t) + '</a>').join('') + '</div>';
+    '<button data-act="read" data-id="' + id + '">' + (read ? '↩ 未読に戻す' : '✓ 既読にする') + '</button>' +
+    (n > 0 ? '<button data-act="same" data-id="' + id + '" class="' + (op ? 'on' : '') + '">' + (op ? '▲' : '▼') + ' 同じ話題 ' + n + '件</button>' : '') + '</div>';
+  if (n > 0 && op) h += '<div class="same">' + g.items.slice(1).map(i => '<a href="' + esc(safeUrl(i.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '"><span>' + mediaIcon(i.m) + esc(i.m) + '・' + ago(i.d) + '</span>' + esc(i.e && i.j ? i.j : i.t) + '</a>').join('') + '</div>';
   if (en) h += '<p class="hint">本文は英語です。ブラウザの翻訳機能で日本語にして読めます(設定 → 使い方)。</p>';
   return h + '</article>';
+}
+// 媒体のアイコン: 媒体名の頭文字を、媒体ごとに決まった色の丸に入れる
+function mediaIcon(name) {
+  const s = String(name || '').normalize('NFKC').replace(/^[\s(（【\[]+/, '');
+  const ch = (s.match(/./u) || ['?'])[0].toUpperCase();
+  let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+  return '<span class="mi" style="background:hsl(' + h + ',55%,42%)" aria-hidden="true">' + esc(ch) + '</span>';
 }
 function welcome() {
   return '<div class="box"><h3>はじめに</h3><p class="p">このアプリは、あなたの Google スプレッドシート(中継)が集めたニュースの見出しを表示します。まず「設定」で中継につないでください。</p><button class="btn" data-act="tab" data-v="settings">設定をひらく</button></div>';
