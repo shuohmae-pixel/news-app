@@ -50,9 +50,30 @@ h3.gh{font-size:14px;color:var(--ac);margin:18px 2px 8px;padding-left:8px;border
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
 .meta{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12px;color:var(--sub);margin-bottom:3px}
 .gn{color:var(--ac);font-weight:600}
-.md{display:inline-flex;align-items:center;gap:5px}
-.mi{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;color:#fff;font-size:10.5px;font-weight:700;line-height:1;flex:none}
-.same a span .mi{display:inline-flex;width:15px;height:15px;font-size:9px;margin-right:4px;vertical-align:-2px}
+.cm{display:flex;gap:12px;align-items:flex-start}
+.cb{flex:1;min-width:0}
+.ill{flex:none;width:52px;height:52px;border-radius:14px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.ill svg,.gi svg{display:block;width:100%;height:100%}
+.card.read .ill{filter:grayscale(.7);opacity:.55}
+.gi{display:inline-block;width:20px;height:20px;border-radius:6px;overflow:hidden;flex:none;vertical-align:-4px}
+.chip .gi{width:18px;height:18px;margin-right:5px;vertical-align:-4px}
+h3.gh .gi{width:22px;height:22px;margin-right:6px;vertical-align:-5px}
+@media (min-width:900px){.ill{width:60px;height:60px}}
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:18px 18px 16px;margin:2px 0 14px;color:#fff;display:flex;align-items:center;gap:12px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.hero.morning{background:linear-gradient(135deg,#ffb457,#ff7a59)}
+.hero.day{background:linear-gradient(135deg,#38bdf8,#2563eb)}
+.hero.night{background:linear-gradient(135deg,#4338ca,#1e1b4b)}
+.hero .ht{flex:1;min-width:0}
+.hero .hg{font-size:13px;opacity:.95}
+.hero .hdt{font-size:21px;font-weight:800;margin:2px 0 10px;letter-spacing:.02em}
+.hero .pb{height:8px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}
+.hero .pb i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .4s}
+.hero .hs{font-size:12.5px;margin-top:6px;opacity:.95}
+.hero .hi{flex:none;width:76px;height:76px}
+.lowbtn{display:block;width:100%;margin:6px 0 10px;border:1px dashed var(--line);background:none;color:var(--sub);border-radius:10px;padding:10px;font-size:13.5px}
+.nw{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:14px;padding:3px 6px 3px 10px;margin:0 6px 6px 0;font-size:13px;background:var(--bg)}
+.nw b{font-weight:600;color:var(--sub);font-size:12px}
+.nw button{border:0;background:none;color:var(--sub);font-size:14px;padding:0 4px;line-height:1}
 .mt{display:inline-block;background:var(--chip);color:var(--sub);border-radius:4px;padding:0 5px;font-size:11px;font-weight:400}
 a.ttl{display:block;color:var(--tx);font-weight:700;font-size:16.5px;line-height:1.45;text-decoration:none;word-break:break-word}
 a.ttl:hover{text-decoration:underline}
@@ -108,7 +129,9 @@ a.ttl:hover{text-decoration:underline}
 @media (min-width:900px){#sheet{align-items:center}#sheet>div{border-radius:16px}}
 #sheet h3{margin:0 0 6px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw}
-#toast.show{opacity:.92}
+#toast.show{opacity:.94}
+#toast.act{pointer-events:auto;display:flex;align-items:center;white-space:nowrap}
+#toast button{border:0;background:none;color:#7dd3fc;font-weight:700;margin-left:10px;padding:2px 4px;font-size:14px}
 </style>
 </head>
 <body>
@@ -123,12 +146,24 @@ a.ttl:hover{text-decoration:underline}
   <button data-act="tab" data-v="saved" data-tab="saved"><span class="ic">☆</span>保存</button>
   <button data-act="tab" data-v="settings" data-tab="settings"><span class="ic">⚙︎</span>設定</button>
 </nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gMed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d3c0"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+<linearGradient id="gChip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+<linearGradient id="gBot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b197fc"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+<linearGradient id="gCoin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+<linearGradient id="gChart" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcc44d"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+<linearGradient id="gBiz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b93f8"/><stop offset="1" stop-color="#4338ca"/></linearGradient>
+<linearGradient id="gBaby" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbb6d6"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+<linearGradient id="gSpace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+<linearGradient id="gNews" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7a7a"/><stop offset="1" stop-color="#dc2626"/></linearGradient>
+<linearGradient id="gDef" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9aa8bb"/><stop offset="1" stop-color="#475569"/></linearGradient>
+</defs></svg>
 <div id="sheet" hidden><div id="sheetBox"></div></div>
 <div id="toast"></div>
 <script>
 'use strict';
 // ニュースアプリ。index.html を変えたら APP_VER と sw.js の VERSION を両方上げる。
-const APP_VER = '2';
+const APP_VER = '3';
 const TABS = [['today', '☀︎', '今日のまとめ'], ['list', '☰', '一覧'], ['saved', '☆', 'あとで読む'], ['settings', '⚙︎', '設定']];
 
 const $ = id => document.getElementById(id);
@@ -154,17 +189,17 @@ const LS = {
   del(k) { localStorage.removeItem('news.' + k) }
 };
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-function fixSet(s) { s = obj(s); const a = v => Array.isArray(v) ? v.map(String).slice(0, 100) : []; return { order: a(s.order), hidden: a(s.hidden) } }
-function fixD(d) { d = obj(d); return { read: obj(d.read), saved: obj(d.saved), kw: obj(d.kw), set: fixSet(d.set) } }
+function fixSet(s) { s = obj(s); const a = v => Array.isArray(v) ? v.map(String).slice(0, 200) : []; return { order: a(s.order), hidden: a(s.hidden), forget: a(s.forget) } }
+function fixD(d) { d = obj(d); return { read: obj(d.read), saved: obj(d.saved), kw: obj(d.kw), no: obj(d.no), set: fixSet(d.set) } }
 function fixN(n) { n = obj(n); return { items: Array.isArray(n.items) ? n.items : [], sources: Array.isArray(n.sources) ? n.sources : [], stamp: n.stamp || 0, fetched: n.fetched || 0, got: n.got || 0 } }
 
 let CONN = LS.get('conn', null);           // 中継の {url, key}
 let SY = CONN ? LS.get('sync', null) : null; // 同期の記録 {since, known, pending, last}
 if (CONN && !SY) SY = { since: 0, known: {}, pending: {}, last: 0 };
-let D = fixD(LS.get('data', null));        // 既読 read{id:時刻} / あとで読む saved{id:記事} / キーワード kw{id:{w,o}} / 設定 set
+let D = fixD(LS.get('data', null));        // 既読 read{id:時刻} / あとで読む saved{id:記事} / キーワード kw{id:{w,o}} / 興味なし no{id:{t,m,g,w,at}} / 設定 set
 let N = fixN(LS.get('news', null));        // 中継から受け取った記事と取得元
-const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {} };
-let G = null, KW = [];
+const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {}, showLow: false };
+let G = null, KW = [], NG = null;
 let syncing = false, syncAgain = false, syncErr = '', syncTimer = 0, newsBusy = false, newsErr = '';
 
 function saveSync() { if (SY) LS.set('sync', SY) }
@@ -176,6 +211,7 @@ function recs() {
   for (const id in D.read) m['r:' + id] = 1;
   for (const id in D.saved) m['b:' + id] = D.saved[id];
   for (const id in D.kw) m['k:' + id] = D.kw[id];
+  for (const id in D.no) m['n:' + id] = D.no[id];
   m['s:settings'] = D.set;
   return m;
 }
@@ -210,6 +246,7 @@ function applyRemote(list) {
     if (c.kind === 'r') { if (c.del) delete D.read[c.id]; else { D.read[c.id] = c.u; val = 1 } }
     else if (c.kind === 'b') { if (c.del) delete D.saved[c.id]; else { D.saved[c.id] = obj(c.data); val = D.saved[c.id] } }
     else if (c.kind === 'k') { if (c.del) delete D.kw[c.id]; else { D.kw[c.id] = obj(c.data); val = D.kw[c.id] } }
+    else if (c.kind === 'n') { if (c.del) delete D.no[c.id]; else { D.no[c.id] = obj(c.data); val = D.no[c.id] } }
     else if (c.kind === 's') { if (c.del) return; D.set = fixSet(c.data); val = D.set }
     else return;
     delete SY.pending[k]; changed = true;
@@ -321,6 +358,38 @@ function genres() {
 const shown = g => !D.set.hidden.includes(g);
 function kws() { return Object.keys(D.kw).map(id => Object.assign({ id }, D.kw[id])).filter(k => k.w).sort((a, b) => (a.o || 0) - (b.o || 0)) }
 
+// ───── 興味なし(押した記事の見出しの言葉と媒体を数え、数が多い言葉を含む記事を出にくくする) ─────
+const STOP = new Set('the and for with from that this how new why what will are its you your more about into after over says said can has have not but all out was were than their they his her who one two first report news week year day 練習 発表 決定 開始 発売 提供 開発 公開 搭載 対応 可能 実現 解説 紹介 方法 理由 注目 最新 予定 方針 結果 必要 今年 来年 日本 国内 世界 企業 会社 向け 拡大 強化 導入'.split(' '));
+function tokens(text) {
+  const s = nk(text).replace(/【[^】]*】|\[[^\]]*\]/g, ' '), out = new Set();
+  const add = w => { if (!STOP.has(w) && !/^ー+$/.test(w)) out.add(w) };
+  (s.match(/[ァ-ヴー]{2,}|[一-龥々〆ヵヶ]{2,}|[a-z][a-z0-9+\-]{2,}/g) || []).forEach(w => {
+    add(w);
+    if (/^[一-龥]{4,}$/.test(w)) for (let i = 0; i + 2 <= w.length; i++) add(w.slice(i, i + 2)); // 「金融政策」→「金融」「政策」も数える
+  });
+  return [...out].slice(0, 30);
+}
+function buildNo() {
+  const tok = new Map(), med = new Map(), fg = new Set(D.set.forget);
+  Object.keys(D.no).forEach(id => { const n = D.no[id]; (n.w || []).forEach(w => { if (!fg.has(w)) tok.set(w, (tok.get(w) || 0) + 1) }); if (n.m) med.set(n.m, (med.get(n.m) || 0) + 1) });
+  return { tok, med };
+}
+const LOW = 2; // この点数以上は「興味が薄そう」としてたたむ
+function penalty(g) {
+  if (!NG || kwHit(g)) return 0; // 登録キーワードを含む記事は下げない
+  const x = g.top; let p = 0;
+  (g.tk || (g.tk = tokens(x.t + ' ' + (x.j || '')))).forEach(w => { const c = NG.tok.get(w) || 0; if (c >= 2) p += c - 1 });
+  const mc = NG.med.get(x.m) || 0; if (mc >= 3) p += (mc - 2) * 0.5;
+  return p;
+}
+const isNo = g => g.items.some(x => D.no[x.id]);
+function markNo(g) {
+  const x = g.top, id = x.id;
+  D.no[id] = { t: (x.e && x.j) ? x.j : x.t, m: x.m, g: g.g, w: tokens(x.t + ' ' + (x.j || '')), at: Date.now() };
+  saveD(); NG = null;
+  toast('興味なしにしました', '元に戻す', () => { delete D.no[id]; saveD(); NG = null; softRender() });
+}
+
 function markRead(g, on) {
   if (on) g.items.forEach(x => { if (!D.read[x.id]) D.read[x.id] = Date.now() });
   else g.items.forEach(x => { delete D.read[x.id] });
@@ -335,9 +404,10 @@ function toggleSave(g) {
 // ───── 今日のまとめ(新しさ+複数の媒体が報じた+登録キーワード で点数) ─────
 function todayPick() {
   const now = Date.now(), gs = genres().filter(shown);
-  let pool = G.list.filter(g => gs.includes(g.g) && now - g.d < 24 * 36e5);
-  if (pool.length < 10) pool = G.list.filter(g => gs.includes(g.g) && now - g.d < 48 * 36e5);
-  const score = g => Math.max(0, 1 - (now - g.d) / (24 * 36e5)) + Math.min(g.media - 1, 3) * 0.6 + (kwHit(g) ? 1.2 : 0);
+  const ok = g => gs.includes(g.g) && !isNo(g) && penalty(g) < LOW;
+  let pool = G.list.filter(g => ok(g) && now - g.d < 24 * 36e5);
+  if (pool.length < 10) pool = G.list.filter(g => ok(g) && now - g.d < 48 * 36e5);
+  const score = g => Math.max(0, 1 - (now - g.d) / (24 * 36e5)) + Math.min(g.media - 1, 3) * 0.6 + (kwHit(g) ? 1.2 : 0) - penalty(g) * 0.5;
   pool = pool.map(g => ({ g, s: score(g) })).sort((a, b) => b.s - a.s);
   const out = [], cnt = {};
   gs.forEach(gn => { const f = pool.find(p => p.g.g === gn); if (f && out.length < 10) { out.push(f); cnt[gn] = 1 } }); // まず各ジャンル1件
@@ -346,26 +416,61 @@ function todayPick() {
 }
 
 // ───── 画面 ─────
-function card(g) {
+function card(g, savedView) {
   const x = g.top, read = isRead(g), saved = isSaved(g), en = !!x.e, tr = en && x.j, n = g.items.length - 1, op = UI.open[g.id], id = esc(g.id);
-  let h = '<article class="card' + (read ? ' read' : '') + '">';
-  h += '<div class="meta"><span class="gn">' + esc(g.g) + '</span><span class="md">' + mediaIcon(x.m) + esc(x.m) + '</span><span>' + ago(x.d) + '</span>' + (tr ? '<span class="mt">機械翻訳</span>' : '') + '</div>';
+  let h = '<article class="card' + (read ? ' read' : '') + '"><div class="cm"><div class="ill">' + art(g.g) + '</div><div class="cb">';
+  h += '<div class="meta"><span class="gn">' + esc(g.g) + '</span><span>' + esc(x.m) + '</span><span>' + ago(x.d) + '</span>' + (tr ? '<span class="mt">機械翻訳</span>' : '') + '</div>';
   h += '<a class="ttl" href="' + esc(safeUrl(x.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '">' + esc(tr ? x.j : x.t) + '</a>';
   if (tr) h += '<div class="orig" lang="en">' + esc(x.t) + '</div>';
   if (x.x && !en) h += '<p class="desc">' + esc(x.x) + '</p>';
+  h += '</div></div>';
   h += '<div class="acts"><button data-act="save" data-id="' + id + '" class="' + (saved ? 'on' : '') + '">' + (saved ? '★ 保存済み' : '☆ あとで読む') + '</button>' +
     '<button data-act="read" data-id="' + id + '">' + (read ? '↩ 未読に戻す' : '✓ 既読にする') + '</button>' +
-    (n > 0 ? '<button data-act="same" data-id="' + id + '" class="' + (op ? 'on' : '') + '">' + (op ? '▲' : '▼') + ' 同じ話題 ' + n + '件</button>' : '') + '</div>';
-  if (n > 0 && op) h += '<div class="same">' + g.items.slice(1).map(i => '<a href="' + esc(safeUrl(i.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '"><span>' + mediaIcon(i.m) + esc(i.m) + '・' + ago(i.d) + '</span>' + esc(i.e && i.j ? i.j : i.t) + '</a>').join('') + '</div>';
+    (n > 0 ? '<button data-act="same" data-id="' + id + '" class="' + (op ? 'on' : '') + '">' + (op ? '▲' : '▼') + ' 同じ話題 ' + n + '件</button>' : '') +
+    (savedView ? '' : '<button data-act="no" data-id="' + id + '">✕ 興味なし</button>') + '</div>';
+  if (n > 0 && op) h += '<div class="same">' + g.items.slice(1).map(i => '<a href="' + esc(safeUrl(i.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '"><span>' + esc(i.m) + '・' + ago(i.d) + '</span>' + esc(i.e && i.j ? i.j : i.t) + '</a>').join('') + '</div>';
   if (en) h += '<p class="hint">本文は英語です。ブラウザの翻訳機能で日本語にして読めます(設定 → 使い方)。</p>';
   return h + '</article>';
 }
-// 媒体のアイコン: 媒体名の頭文字を、媒体ごとに決まった色の丸に入れる
-function mediaIcon(name) {
-  const s = String(name || '').normalize('NFKC').replace(/^[\s(（【\[]+/, '');
-  const ch = (s.match(/./u) || ['?'])[0].toUpperCase();
-  let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
-  return '<span class="mi" style="background:hsl(' + h + ',55%,42%)" aria-hidden="true">' + esc(ch) + '</span>';
+// ───── イラスト(ジャンルの名前から絵を選ぶ。素材は使わず、ここで描いている) ─────
+function artKind(g) {
+  g = String(g || '');
+  if (/医療|健康|ヘルス|病院/.test(g)) return 'med';
+  if (/AI|ＡＩ|ソフト|IT|ＩＴ/i.test(g)) return 'bot';
+  if (/資産|投資|株|マネー|お金/.test(g)) return 'coin';
+  if (/技術|テック|電子|半導体|ものづくり/.test(g)) return 'chip';
+  if (/経済|景気/.test(g)) return 'chart';
+  if (/ビジネス|仕事|会社/.test(g)) return 'biz';
+  if (/子育て|育児|子ども|こども|家族/.test(g)) return 'baby';
+  if (/宇宙|科学|サイエンス|天文/.test(g)) return 'space';
+  if (/主要|ニュース|トップ/.test(g)) return 'news';
+  return 'def';
+}
+const CHIP = '<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M24 10v8M32 10v8M40 10v8M24 46v8M32 46v8M40 46v8M10 24h8M10 32h8M10 40h8M46 24h8M46 32h8M46 40h8"/></g><rect x="18" y="18" width="28" height="28" rx="5" fill="#fff"/><rect x="25" y="25" width="14" height="14" rx="3" fill="#93c5fd"/>';
+const PAPER = '<rect x="12" y="13" width="40" height="38" rx="4" fill="#fff"/><rect x="17" y="18" width="30" height="7" rx="1.5" fill="#ef4444"/><rect x="17" y="29" width="12" height="11" rx="1.5" fill="#fecaca"/><rect x="32" y="29" width="15" height="3" rx="1.5" fill="#cbd5e1"/><rect x="32" y="35" width="15" height="3" rx="1.5" fill="#cbd5e1"/><rect x="17" y="44" width="30" height="3" rx="1.5" fill="#cbd5e1"/>';
+const GLOBE = '<circle cx="49" cy="49" r="10" fill="#f59e0b" stroke="#fff" stroke-width="2"/><g fill="none" stroke="#fff" stroke-width="1.6"><circle cx="49" cy="49" r="5.5"/><ellipse cx="49" cy="49" rx="2.4" ry="5.5"/><path d="M43.5 49h11"/></g>'; // 英語のジャンルに付ける地球マーク
+const ARTS = {
+  med: ['gMed', '<path d="M32 51C14 39 9 28 15 21c5-6 13-4 17 2 4-6 12-8 17-2 6 7 1 18-17 30z" fill="#fff"/><path d="M13 33h10l4-7 5 14 4-10 3 3h12" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="14" r="8" fill="#fff"/><path d="M50 9.5v9M45.5 14h9" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>'],
+  chip: ['gChip', CHIP],
+  bot: ['gBot', '<path d="M32 17v-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="9" r="3.5" fill="#fde047"/><rect x="9" y="26" width="6" height="12" rx="3" fill="#fff"/><rect x="49" y="26" width="6" height="12" rx="3" fill="#fff"/><rect x="14" y="17" width="36" height="29" rx="9" fill="#fff"/><circle cx="24.5" cy="30" r="4.5" fill="#7c3aed"/><circle cx="39.5" cy="30" r="4.5" fill="#7c3aed"/><circle cx="26" cy="28.5" r="1.4" fill="#fff"/><circle cx="41" cy="28.5" r="1.4" fill="#fff"/><rect x="25" y="38" width="14" height="3.5" rx="1.75" fill="#c4b5fd"/><rect x="22" y="48" width="20" height="8" rx="3" fill="#ddd6fe"/>'],
+  coin: ['gCoin', '<g stroke="#b45309" stroke-width="2"><ellipse cx="25" cy="47" rx="13" ry="5" fill="#facc15"/><ellipse cx="25" cy="41" rx="13" ry="5" fill="#fde047"/><ellipse cx="25" cy="35" rx="13" ry="5" fill="#facc15"/><ellipse cx="25" cy="29" rx="13" ry="5" fill="#fde68a"/></g><path d="M25 26.5v5M23 28h4" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/><path d="M47 50V30" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M47 36c-8 0-11-7-9-12 6 0 10 5 9 12z" fill="#bbf7d0"/><path d="M47 31c6 0 10-6 8-12-6 0-9 6-8 12z" fill="#fff"/><rect x="40" y="48" width="14" height="8" rx="2.5" fill="#fff"/>'],
+  chart: ['gChart', '<rect x="13" y="38" width="9" height="15" rx="2.5" fill="#fff"/><rect x="27.5" y="29" width="9" height="24" rx="2.5" fill="#fff"/><rect x="42" y="20" width="9" height="33" rx="2.5" fill="#fff"/><path d="M11 30l12-9 8 4 17-13" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 11h8v8" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'],
+  biz: ['gBiz', '<path d="M25 21v-4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4" fill="none" stroke="#fff" stroke-width="3"/><rect x="11" y="21" width="42" height="30" rx="6" fill="#fff"/><rect x="11" y="32" width="42" height="4" fill="#c7d2fe"/><rect x="28" y="29.5" width="8" height="9" rx="2" fill="#4338ca"/>'],
+  baby: ['gBaby', '<circle cx="32" cy="36" r="18" fill="#ffe4cc"/><path d="M30 19c-1-6 8-7 7-1-1 3-5 2-4-1" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/><circle cx="25.5" cy="35" r="2.4" fill="#3f2a1d"/><circle cx="38.5" cy="35" r="2.4" fill="#3f2a1d"/><circle cx="21" cy="41" r="3.2" fill="#fda4af"/><circle cx="43" cy="41" r="3.2" fill="#fda4af"/><path d="M28 43q4 4 8 0" fill="none" stroke="#3f2a1d" stroke-width="2.2" stroke-linecap="round"/><circle cx="50" cy="13" r="5" fill="#fde047"/><path d="M50 18v6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'],
+  space: ['gSpace', '<g fill="#fff"><circle cx="12" cy="14" r="1.6"/><circle cx="53" cy="11" r="1.3"/><circle cx="52" cy="44" r="1.6"/><circle cx="11" cy="46" r="1.1"/><circle cx="20" cy="54" r="1"/></g><circle cx="49" cy="25" r="5" fill="#fbbf24"/><g transform="rotate(40 32 32)"><path d="M32 9c8 8 10 20 8 32H24c-2-12 0-24 8-32z" fill="#fff"/><circle cx="32" cy="25" r="5" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2"/><path d="M24 33l-8 12 9-3zM40 33l8 12-9-3z" fill="#ef4444"/><path d="M27 42l5 12 5-12z" fill="#f59e0b"/></g>'],
+  news: ['gNews', PAPER],
+  def: ['gDef', PAPER]
+};
+function art(g) {
+  const a = ARTS[artKind(g)];
+  return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#' + a[0] + ')"/><circle cx="56" cy="6" r="20" fill="#fff" opacity=".13"/>' + a[1] + (/英語/.test(g) ? GLOBE : '') + '</svg>';
+}
+const ic = g => '<span class="gi">' + art(g) + '</span>';
+function heroArt(k) {
+  if (k === 'night') return '<svg viewBox="0 0 80 80" aria-hidden="true"><g fill="#fff" opacity=".9"><circle cx="14" cy="16" r="1.6"/><circle cx="66" cy="12" r="1.3"/><circle cx="70" cy="50" r="1.5"/><circle cx="12" cy="58" r="1.2"/></g><path d="M52 14a28 28 0 1 0 14 40A23 23 0 0 1 52 14z" fill="#fde68a"/><circle cx="40" cy="44" r="3" fill="#fcd34d"/><circle cx="32" cy="32" r="2" fill="#fcd34d"/></svg>';
+  const c = k === 'morning' ? '#fff3c4' : '#fde047';
+  let rays = ''; for (let i = 0; i < 8; i++) rays += '<rect x="38" y="4" width="4" height="12" rx="2" fill="' + c + '" transform="rotate(' + i * 45 + ' 40 40)"/>';
+  return '<svg viewBox="0 0 80 80" aria-hidden="true">' + rays + '<circle cx="40" cy="40" r="17" fill="' + c + '"/><circle cx="34" cy="38" r="2" fill="#92400e"/><circle cx="46" cy="38" r="2" fill="#92400e"/><path d="M34 45q6 5 12 0" fill="none" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/></svg>';
 }
 function welcome() {
   return '<div class="box"><h3>はじめに</h3><p class="p">このアプリは、あなたの Google スプレッドシート(中継)が集めたニュースの見出しを表示します。まず「設定」で中継につないでください。</p><button class="btn" data-act="tab" data-v="settings">設定をひらく</button></div>';
@@ -376,29 +481,35 @@ function noNews() {
 function vToday() {
   if (!CONN) return welcome();
   if (!G.list.length) return noNews();
-  const pick = todayPick(), d = new Date();
-  let h = '<div class="hd"><h2>今日のまとめ</h2><span>' + (d.getMonth() + 1) + '月' + d.getDate() + '日(' + '日月火水木金土'[d.getDay()] + ')・読んだ ' + pick.filter(isRead).length + ' / ' + pick.length + '</span></div>';
+  const pick = todayPick(), d = new Date(), hr = d.getHours(), nRead = pick.filter(isRead).length;
+  const k = hr >= 4 && hr < 10 ? 'morning' : hr >= 10 && hr < 17 ? 'day' : 'night';
+  const hello = { morning: 'おはようございます', day: 'こんにちは', night: 'こんばんは' }[k];
+  const msg = !pick.length ? '' : nRead >= pick.length ? '今日のまとめは全部読みました!' : nRead ? 'あと ' + (pick.length - nRead) + ' 件です' : '気になる記事から読んでみましょう';
+  let h = '<div class="hero ' + k + '"><div class="ht"><div class="hg">' + hello + '</div><div class="hdt">' + (d.getMonth() + 1) + '月' + d.getDate() + '日(' + '日月火水木金土'[d.getDay()] + ')のまとめ</div>' +
+    '<div class="pb"><i style="width:' + (pick.length ? Math.round(nRead / pick.length * 100) : 0) + '%"></i></div><div class="hs">読んだ ' + nRead + ' / ' + pick.length + '　' + msg + '</div></div><div class="hi">' + heroArt(k) + '</div></div>';
   if (!pick.length) return h + '<p class="empty">この2日間の新しい記事はありません</p>';
   const by = {}; pick.forEach(g => (by[g.g] = by[g.g] || []).push(g));
-  genres().forEach(gn => { if (by[gn]) h += '<h3 class="gh">' + esc(gn) + '</h3>' + by[gn].map(card).join('') });
+  genres().forEach(gn => { if (by[gn]) h += '<h3 class="gh">' + ic(gn) + esc(gn) + '</h3>' + by[gn].map(g => card(g)).join('') });
   return h + '<button class="btn sub" data-act="tab" data-v="list">新着をすべて見る</button>';
 }
 function listItems() {
   const gs = genres().filter(shown), qs = nk(UI.q).trim().split(/\s+/).filter(Boolean);
-  return G.list.filter(g => (UI.genre ? g.g === UI.genre : gs.includes(g.g)) && (!UI.kwOnly || kwHit(g)) && (!UI.unread || !isRead(g)) && qs.every(w => g.hay.includes(w)));
+  return G.list.filter(g => !isNo(g) && (UI.genre ? g.g === UI.genre : gs.includes(g.g)) && (!UI.kwOnly || kwHit(g)) && (!UI.unread || !isRead(g)) && qs.every(w => g.hay.includes(w)));
 }
 function listHtml() {
-  const L = listItems();
-  if (!L.length) return '<p class="empty">条件に合う記事はありません</p>';
-  let h = L.slice(0, UI.limit).map(card).join('');
+  const all = listItems(), low = UI.showLow ? [] : all.filter(g => penalty(g) >= LOW), L = UI.showLow ? all : all.filter(g => penalty(g) < LOW);
+  if (!L.length && !low.length) return '<p class="empty">条件に合う記事はありません</p>';
+  let h = L.slice(0, UI.limit).map(g => card(g)).join('');
   if (L.length > UI.limit) h += '<button class="btn sub" data-act="more">もっと見る(残り ' + (L.length - UI.limit) + '件)</button>';
+  if (low.length) h += '<button class="lowbtn" data-act="showlow">興味が薄そうな記事 ' + low.length + '件を表示する<br><span class="small">「興味なし」を押した記事とよく似た言葉を含む記事です</span></button>';
+  else if (UI.showLow && all.some(g => penalty(g) >= LOW)) h += '<button class="lowbtn" data-act="showlow">興味が薄そうな記事をたたむ</button>';
   return h;
 }
 function vList() {
   if (!CONN) return welcome();
   if (!G.list.length) return noNews();
   const gs = genres().filter(shown);
-  const chip = (v, label, on) => '<button class="chip' + (on ? ' on' : '') + '" data-act="genre" data-v="' + esc(v) + '">' + esc(label) + '</button>';
+  const chip = (v, label, on) => '<button class="chip' + (on ? ' on' : '') + '" data-act="genre" data-v="' + esc(v) + '">' + (v ? ic(v) : '') + esc(label) + '</button>';
   let h = '<div class="tools"><input id="q" type="search" placeholder="キーワードでしぼり込み" value="' + esc(UI.q) + '" autocomplete="off" enterkeyhint="search"><label class="tg"><input type="checkbox" data-act="unread"' + (UI.unread ? ' checked' : '') + '>未読だけ</label></div>';
   h += '<div class="chips genres">' + chip('', 'すべて', !UI.genre && !UI.kwOnly) + gs.map(g => chip(g, g, UI.genre === g)).join('') + (KW.length ? '<button class="chip' + (UI.kwOnly ? ' on' : '') + '" data-act="kwonly">★ 登録キーワード</button>' : '') + '</div>';
   return h + '<div id="list">' + listHtml() + '</div>';
@@ -407,7 +518,7 @@ function vSaved() {
   const L = Object.keys(D.saved).map(id => Object.assign({ id }, D.saved[id])).sort((a, b) => (b.at || 0) - (a.at || 0));
   let h = '<div class="hd"><h2>あとで読む</h2><span>' + L.length + '件</span></div>';
   if (!L.length) return h + '<p class="empty">記事の「☆ あとで読む」を押すと、ここに残ります。<br>元の記事が一覧から消えても、ここには残ります。</p>';
-  return h + L.map(s => card({ id: s.id, top: s, items: [s], g: s.g, media: 1 })).join('');
+  return h + L.map(s => card({ id: s.id, top: s, items: [s], g: s.g, media: 1 }, true)).join('');
 }
 function vSettings() {
   let h = '<div class="hd"><h2>設定</h2></div>';
@@ -421,7 +532,7 @@ function vSettings() {
       '<button class="btn sub" data-act="syncNow">今すぐ同期</button><button class="btn sub" data-act="code">ほかの端末用の接続コード</button><button class="btn danger" data-act="disconnect">この端末の接続をやめる</button></section>';
     h += vGenres() + vSources();
   }
-  h += vKw();
+  h += vKw() + vNo();
   h += '<section class="box"><h3>使い方</h3><ul class="p small" style="padding-left:1.2em;margin:0">' +
     '<li>見出しを押すと、元のサイトで記事を読めます(既読になります)。このアプリは見出し・短い説明だけを表示し、本文は取り込みません。</li>' +
     '<li>英語の記事は見出しだけ機械翻訳しています。本文は、iPhone の Safari ならアドレス欄の「ぁあ」→「Webサイトを翻訳」、PC の Chrome・Edge なら右クリック →「日本語に翻訳」で読めます。</li>' +
@@ -453,6 +564,20 @@ function vSources() {
   });
   return h + '<button class="btn" data-act="srcAdd">＋ 取得元を追加</button></section>';
 }
+function vNo() {
+  if (!NG) NG = buildNo();
+  let words = [...NG.tok.entries()].filter(e => e[1] >= 2).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length);
+  words = words.filter(e => !words.some(o => o[0] !== e[0] && o[0].includes(e[0]) && o[1] >= e[1])).slice(0, 40); // 「金融政策」があれば「金融」「融政」は出さない
+  const meds = [...NG.med.entries()].filter(e => e[1] >= 3).sort((a, b) => b[1] - a[1]);
+  const list = Object.keys(D.no).map(id => Object.assign({ id }, D.no[id])).sort((a, b) => (b.at || 0) - (a.at || 0));
+  let h = '<section class="box"><h3>興味なし</h3><p class="p small sub">記事の「✕ 興味なし」を押すと、その記事は消え、見出しの言葉と媒体を数えます。2回以上出てきた言葉を含む記事ほど「今日」で下がり、数が多いと「一覧」でたたまれます(登録キーワードを含む記事は下げません)。</p>';
+  if (!list.length) return h + '<p class="p small sub">まだ「興味なし」にした記事はありません。</p></section>';
+  if (words.length) h += '<div class="l">よく出てきた言葉(×で数えるのをやめる)</div><div>' + words.map(e => '<span class="nw">' + esc(e[0]) + ' <b>×' + e[1] + '</b><button data-act="forget" data-v="' + esc(e[0]) + '" aria-label="数えるのをやめる">×</button></span>').join('') + '</div>';
+  if (meds.length) h += '<div class="l">よく「興味なし」にした媒体</div><div class="small">' + meds.map(e => esc(e[0]) + ' ×' + e[1]).join('、') + '</div>';
+  h += '<div class="l">興味なしにした記事(新しい順)</div>' + list.slice(0, 20).map(n => '<div class="li"><span class="grow small">' + esc(n.t || '') + '<br><span class="sub">' + esc(n.m || '') + '</span></span><button class="btn sub mini" data-act="unno" data-v="' + esc(n.id) + '">戻す</button></div>').join('');
+  if (list.length > 20) h += '<p class="p small sub">ほか ' + (list.length - 20) + '件</p>';
+  return h + '<button class="btn danger" data-act="noclear">興味なしの記録をすべて消す</button></section>';
+}
 function vKw() {
   const ks = kws();
   return '<section class="box"><h3>登録キーワード</h3><p class="p small sub">この言葉を含む記事は「今日」で優先され、「一覧」の「★ 登録キーワード」でまとめて見られます。スペースで区切ると「両方を含む」になります。</p>' +
@@ -477,12 +602,12 @@ function srcForm(s) {
 
 function renderSide() {
   const gs = genres().filter(shown), cnt = {}; let all = 0;
-  G.list.forEach(g => { if (!isRead(g) && gs.includes(g.g)) { cnt[g.g] = (cnt[g.g] || 0) + 1; all++ } });
+  G.list.forEach(g => { if (!isRead(g) && !isNo(g) && gs.includes(g.g) && penalty(g) < LOW) { cnt[g.g] = (cnt[g.g] || 0) + 1; all++ } });
   const inList = UI.tab === 'list';
   let h = TABS.map(t => '<button data-act="tab" data-v="' + t[0] + '" class="' + (UI.tab === t[0] ? 'on' : '') + '">' + t[1] + ' ' + t[2] + '</button>').join('');
   if (CONN && gs.length) {
     h += '<h3>ジャンル(未読の数)</h3><button data-act="genre" data-v="" class="' + (inList && !UI.genre && !UI.kwOnly ? 'on' : '') + '">すべて<span class="n">' + all + '</span></button>';
-    h += gs.map(g => '<button data-act="genre" data-v="' + esc(g) + '" class="' + (inList && UI.genre === g ? 'on' : '') + '">' + esc(g) + '<span class="n">' + (cnt[g] || 0) + '</span></button>').join('');
+    h += gs.map(g => '<button data-act="genre" data-v="' + esc(g) + '" class="' + (inList && UI.genre === g ? 'on' : '') + '">' + ic(g) + esc(g) + '<span class="n">' + (cnt[g] || 0) + '</span></button>').join('');
     if (KW.length) h += '<button data-act="kwside" class="' + (inList && UI.kwOnly ? 'on' : '') + '">★ 登録キーワード</button>';
   }
   $('side').innerHTML = h;
@@ -490,6 +615,7 @@ function renderSide() {
 function render() {
   KW = kws().map(k => nk(k.w).split(/\s+/).filter(Boolean)).filter(a => a.length);
   if (!G) G = buildGroups();
+  if (!NG) NG = buildNo();
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
   renderSide(); updTop();
   $('main').innerHTML = UI.tab === 'today' ? vToday() : UI.tab === 'list' ? vList() : UI.tab === 'saved' ? vSaved() : vSettings();
@@ -498,7 +624,7 @@ function render() {
 function softRender() {
   const a = document.activeElement;
   if (a && /INPUT|TEXTAREA/.test(a.tagName) && a.id !== 'q' && ($('main').contains(a) || $('sheet').contains(a))) return;
-  if (a && a.id === 'q') { if (!G) G = buildGroups(); renderSide(); const l = $('list'); if (l) l.innerHTML = listHtml(); return }
+  if (a && a.id === 'q') { if (!G) G = buildGroups(); if (!NG) NG = buildNo(); renderSide(); const l = $('list'); if (l) l.innerHTML = listHtml(); return }
   render();
 }
 function updTop() {
@@ -506,8 +632,13 @@ function updTop() {
   $('stamp').textContent = !CONN ? '' : newsBusy ? '取得中…' : newsErr ? '⚠ ' + newsErr : N.fetched ? hm(N.fetched) + ' 時点' : '';
 }
 function updStat() { const e = $('syStat'); if (e) e.innerHTML = syncStatus() }
-let toastT = 0;
-function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200) }
+let toastT = 0, toastFn = null;
+function toast(m, label, fn) {
+  const t = $('toast'); t.innerHTML = esc(m) + (label ? '<button id="toastBtn">' + esc(label) + '</button>' : '');
+  toastFn = fn || null; t.classList.toggle('act', !!label); t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(hideToast, label ? 5000 : 2200);
+}
+function hideToast() { const t = $('toast'); t.classList.remove('show', 'act'); toastFn = null }
 function openSheet(html) { $('sheetBox').innerHTML = html; $('sheet').hidden = false }
 function closeSheet() { $('sheet').hidden = true; $('sheetBox').innerHTML = '' }
 
@@ -560,6 +691,7 @@ function addKw() {
 
 // ───── 操作 ─────
 document.addEventListener('click', e => {
+  if (e.target.id === 'toastBtn') { const f = toastFn; hideToast(); if (f) f(); return }
   const t = e.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, v = t.dataset.v, id = t.dataset.id;
   switch (a) {
@@ -571,6 +703,11 @@ document.addEventListener('click', e => {
     case 'read': { const g = findG(id); if (g) { markRead(g, !isRead(g)); softRender() } break }
     case 'save': { const g = findG(id); if (g) { toggleSave(g); softRender() } break }
     case 'same': UI.open[id] = !UI.open[id]; softRender(); break;
+    case 'no': { const g = findG(id); if (g) { markNo(g); softRender() } break }
+    case 'unno': delete D.no[v]; saveD(); NG = null; render(); toast('戻しました'); break;
+    case 'forget': { const add = w => { if (!D.set.forget.includes(w)) D.set.forget.push(w) }; add(v); if (/^[一-龥]{4,}$/.test(v)) for (let i = 0; i + 2 <= v.length; i++) add(v.slice(i, i + 2)); saveD(); NG = null; render(); break }
+    case 'noclear': if (!confirm('興味なしの記録をすべて消しますか?(消した記事はまた表示されます。つないだ端末からも消えます)')) break; D.no = {}; D.set.forget = []; saveD(); NG = null; render(); toast('消しました'); break;
+    case 'showlow': UI.showLow = !UI.showLow; $('list').innerHTML = listHtml(); break;
     case 'more': UI.limit += 80; $('list').innerHTML = listHtml(); break;
     case 'unread': UI.unread = t.checked; UI.limit = 80; $('list').innerHTML = listHtml(); break;
     case 'refresh': if (!CONN) { UI.tab = 'settings'; render(); break } loadNews(true); sync(); break;
