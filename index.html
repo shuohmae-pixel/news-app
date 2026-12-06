@@ -254,7 +254,7 @@ html[data-fs=xl] main{zoom:1.3}
 <script>
 'use strict';
 // ニュースアプリ。index.html を変えたら APP_VER と sw.js の VERSION を両方上げる。
-const APP_VER = '6';
+const APP_VER = '7';
 const TABS = [['today', '☀︎', '今日のまとめ'], ['list', '☰', '一覧'], ['saved', '☆', 'あとで読む・履歴'], ['streak', '🔥', '継続の記録'], ['settings', '⚙︎', '設定']];
 
 const $ = id => document.getElementById(id);
@@ -280,7 +280,7 @@ const LS = {
   del(k) { localStorage.removeItem('news.' + k) }
 };
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-function fixSet(s) { s = obj(s); const a = v => Array.isArray(v) ? v.map(String).slice(0, 200) : []; return { order: a(s.order), hidden: a(s.hidden), forget: a(s.forget), goal: [1, 3, 5, 10].includes(+s.goal) ? +s.goal : 3 } }
+function fixSet(s) { s = obj(s); const a = v => Array.isArray(v) ? v.map(String).slice(0, 200) : []; return { order: a(s.order), hidden: a(s.hidden), forget: a(s.forget), goal: [1, 3, 5, 10].includes(+s.goal) ? +s.goal : 3, mute: Array.isArray(s.mute) ? a(s.mute) : ['漫画', 'マンガ', 'まんが', 'コミック'] } }
 function fixD(d) { d = obj(d); return { read: obj(d.read), saved: obj(d.saved), kw: obj(d.kw), no: obj(d.no), days: obj(d.days), set: fixSet(d.set) } }
 function fixN(n) { n = obj(n); return { items: Array.isArray(n.items) ? n.items : [], sources: Array.isArray(n.sources) ? n.sources : [], stamp: n.stamp || 0, fetched: n.fetched || 0, got: n.got || 0 } }
 
@@ -462,6 +462,8 @@ const isRead = g => g.items.some(x => D.read[x.id]);
 const isNew = g => !isRead(g) && g.items.some(x => (x.nw || 0) > prevSeen);
 const isSaved = g => g.items.some(x => D.saved[x.id]);
 const kwHit = g => KW.some(ws => ws.every(w => g.hay.includes(w)));
+let MU = []; // 表示しない言葉(そろえた形)
+const isMuted = g => !!g.hay && MU.some(w => g.hay.includes(w));
 function genres() {
   const seen = []; N.sources.forEach(s => { if (!seen.includes(s.g)) seen.push(s.g) });
   const o = D.set.order.filter(g => seen.includes(g)); seen.forEach(g => { if (!o.includes(g)) o.push(g) });
@@ -613,7 +615,7 @@ const TSTOP = new Set('ニュース 速報 動画 写真 東京 政府 調査 �
 function trends() {
   const now = Date.now(), gs = genres().filter(shown), cnt = new Map();
   G.list.forEach(g => {
-    if (now - g.d > 24 * 36e5 || !gs.includes(g.g) || isNo(g)) return;
+    if (now - g.d > 24 * 36e5 || !gs.includes(g.g) || isNo(g) || isMuted(g)) return;
     const x = g.top, text = nk(x.e ? (x.j || '') : x.t).replace(/【[^】]*】|\[[^\]]*\]/g, ' '), ws = new Set();
     (text.match(/[ァ-ヴー]{2,}|[一-龥々]{2,6}|[a-z][a-z0-9+\-]{1,}/g) || []).forEach(w => { if (!STOP.has(w) && !TSTOP.has(w) && !/^ー+$/.test(w) && !(/^[a-z]/.test(w) && w.length < 2)) ws.add(w) });
     ws.forEach(w => cnt.set(w, (cnt.get(w) || 0) + 1 + Math.min(g.media - 1, 3) * 0.5));
@@ -632,7 +634,7 @@ function trendRow() {
 // ───── 今日のまとめ(新しさ+複数の媒体が報じた+登録キーワード で点数) ─────
 function todayPick() {
   const now = Date.now(), gs = genres().filter(shown);
-  const ok = g => gs.includes(g.g) && !isNo(g) && penalty(g) < LOW;
+  const ok = g => gs.includes(g.g) && !isNo(g) && !isMuted(g) && penalty(g) < LOW;
   let pool = G.list.filter(g => ok(g) && now - g.d < 24 * 36e5);
   if (pool.length < 10) pool = G.list.filter(g => ok(g) && now - g.d < 48 * 36e5);
   const score = g => Math.max(0, 1 - (now - g.d) / (24 * 36e5)) + Math.min(g.media - 1, 3) * 0.6 + (kwHit(g) ? 1.2 : 0) - penalty(g) * 0.5;
@@ -729,7 +731,7 @@ function vToday() {
 }
 function listItems() {
   const gs = genres().filter(shown), qs = nk(UI.q).trim().split(/\s+/).filter(Boolean);
-  return G.list.filter(g => !isNo(g) && (UI.genre ? g.g === UI.genre : gs.includes(g.g)) && (!UI.kwOnly || kwHit(g)) && (!UI.unread || !isRead(g)) && qs.every(w => g.hay.includes(w)));
+  return G.list.filter(g => !isNo(g) && !isMuted(g) && (UI.genre ? g.g === UI.genre : gs.includes(g.g)) && (!UI.kwOnly || kwHit(g)) && (!UI.unread || !isRead(g)) && qs.every(w => g.hay.includes(w)));
 }
 function listHtml() {
   const all = listItems(), low = UI.showLow ? [] : all.filter(g => penalty(g) >= LOW), L = UI.showLow ? all : all.filter(g => penalty(g) < LOW);
@@ -830,7 +832,7 @@ function vSettings() {
   }
   const fs = document.documentElement.dataset.fs;
   h += '<section class="box"><h3>文字の大きさ</h3><p class="p small sub">記事の画面の大きさを変えます(この端末だけの設定です)。</p><div class="chips">' + [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']].map(o => '<button class="chip' + (fs === o[0] ? ' on' : '') + '" data-act="fs" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></section>';
-  h += vKw() + vNo();
+  h += vKw() + vMute() + vNo();
   h += '<section class="box"><h3>使い方</h3><ul class="p small" style="padding-left:1.2em;margin:0">' +
     '<li>見出しを押すと、元のサイトで記事を読めます(既読になります)。このアプリは見出し・短い説明だけを表示し、本文は取り込みません。</li>' +
     '<li>英語の記事は見出しだけ機械翻訳しています。本文は、iPhone の Safari ならアドレス欄の「ぁあ」→「Webサイトを翻訳」、PC の Chrome・Edge なら右クリック →「日本語に翻訳」で読めます。</li>' +
@@ -881,6 +883,18 @@ function vNo() {
   if (list.length > 20) h += '<p class="p small sub">ほか ' + (list.length - 20) + '件</p>';
   return h + '<button class="btn danger" data-act="noclear">興味なしの記録をすべて消す</button></section>';
 }
+function vMute() {
+  const n = G ? G.list.filter(isMuted).length : 0;
+  return '<section class="box"><h3>表示しない言葉</h3><p class="p small sub">この言葉を見出し・説明に含む記事は、「今日」「一覧」に出しません(いまの記事のうち ' + n + '件)。つないだ端末どうしで同期されます。</p>' +
+    '<div>' + D.set.mute.map((w, i) => '<span class="nw">' + esc(w) + '<button data-act="mdel" data-v="' + i + '" aria-label="削除">×</button></span>').join('') + '</div>' +
+    '<div class="row"><input id="mIn" placeholder="例:アニメ" autocomplete="off" enterkeyhint="done"><button class="btn mini" data-act="madd">追加</button></div></section>';
+}
+function addMute() {
+  const i = $('mIn'), w = i.value.trim().slice(0, 30); if (!w) return;
+  if (D.set.mute.some(x => nk(x) === nk(w))) { toast('もう入っています'); return }
+  D.set.mute = D.set.mute.concat([w]); saveD(); render();
+  const n = $('mIn'); if (n) n.focus();
+}
 function vKw() {
   const ks = kws();
   return '<section class="box"><h3>登録キーワード</h3><p class="p small sub">この言葉を含む記事は「今日」で優先され、「一覧」の「★ 登録キーワード」でまとめて見られます。スペースで区切ると「両方を含む」になります。</p>' +
@@ -905,7 +919,7 @@ function srcForm(s) {
 
 function renderSide() {
   const gs = genres().filter(shown), cnt = {}; let all = 0;
-  G.list.forEach(g => { if (!isRead(g) && !isNo(g) && gs.includes(g.g) && penalty(g) < LOW) { cnt[g.g] = (cnt[g.g] || 0) + 1; all++ } });
+  G.list.forEach(g => { if (!isRead(g) && !isNo(g) && !isMuted(g) && gs.includes(g.g) && penalty(g) < LOW) { cnt[g.g] = (cnt[g.g] || 0) + 1; all++ } });
   const inList = UI.tab === 'list';
   let h = TABS.map(t => '<button data-act="tab" data-v="' + t[0] + '" class="' + (UI.tab === t[0] ? 'on' : '') + '">' + t[1] + ' ' + t[2] + '</button>').join('');
   if (CONN && gs.length) {
@@ -917,6 +931,7 @@ function renderSide() {
 }
 function render() {
   KW = kws().map(k => nk(k.w).split(/\s+/).filter(Boolean)).filter(a => a.length);
+  MU = D.set.mute.map(w => nk(w).trim()).filter(Boolean);
   if (!G) G = buildGroups();
   if (!NG) NG = buildNo();
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
@@ -1044,6 +1059,8 @@ document.addEventListener('click', e => {
     case 'ghide': { const h = D.set.hidden.filter(x => x !== v); if (!t.checked) h.push(v); D.set.hidden = h; saveD(); render(); break }
     case 'gmove': { const gs = genres(), i = +v, j = i + (+t.dataset.d); if (j < 0 || j >= gs.length) break; [gs[i], gs[j]] = [gs[j], gs[i]]; D.set.order = gs; saveD(); render(); break }
     case 'kadd': addKw(); break;
+    case 'madd': addMute(); break;
+    case 'mdel': D.set.mute = D.set.mute.filter((_, i) => i !== +v); saveD(); render(); break;
     case 'kdel': { const k = D.kw[v]; if (k && confirm('「' + k.w + '」を削除しますか?')) { delete D.kw[v]; saveD(); render() } break }
     case 'kmove': { const ks = kws(), i = +v, j = i + (+t.dataset.d); if (j < 0 || j >= ks.length) break; [ks[i], ks[j]] = [ks[j], ks[i]]; ks.forEach((k, n) => { if (D.kw[k.id].o !== n + 1) D.kw[k.id] = { w: k.w, o: n + 1 } }); saveD(); render(); break }
     case 'srcAdd': openSheet(srcForm(null)); break;
@@ -1058,7 +1075,7 @@ document.addEventListener('click', e => {
 });
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet() });
 document.addEventListener('input', e => { if (e.target.id === 'q') { UI.q = e.target.value; UI.limit = 80; setList() } });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'kIn') { e.preventDefault(); addKw() } if (e.key === 'Escape' && !$('sheet').hidden) closeSheet() });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'kIn') { e.preventDefault(); addKw() } if (e.key === 'Enter' && e.target.id === 'mIn') { e.preventDefault(); addMute() } if (e.key === 'Escape' && !$('sheet').hidden) closeSheet() });
 addEventListener('pagehide', () => LS.set('seen', Date.now()));
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { LS.set('seen', Date.now()); return }
