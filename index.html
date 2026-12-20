@@ -229,6 +229,85 @@ html[data-fs=xl] main{zoom:1.3}
 .plan .pm{flex:1;border:0;background:none;color:var(--sub);font-size:13px;padding:7px 0 4px}
 .box textarea{width:100%;min-height:210px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px;line-height:1.6;resize:vertical}
 .seg2{display:flex;gap:6px;margin:2px 0 12px}
+/* 版9: 見た目の調整 */
+#top{background:linear-gradient(120deg,#0b3b5c,#155e8f)}
+#tabs{background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(1.8) blur(16px);backdrop-filter:saturate(1.8) blur(16px)}
+@media (prefers-color-scheme:dark){#tabs{background:rgba(26,31,37,.88)}}
+#tabs .ic{border-radius:14px;padding:0 16px;transition:background .2s}
+#tabs button.on .ic{background:var(--acbg)}
+.card,.box,.plan{box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.enter{animation:enter .26s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.enter{animation:none}}
+/* 設定の一覧 */
+.mgh{font-size:12.5px;color:var(--sub);margin:18px 6px 6px;font-weight:600;letter-spacing:.04em}
+.menu{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.05);margin-bottom:6px}
+.mi{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:10px 12px 10px 14px;border-bottom:1px solid var(--line);font-size:15.5px;color:var(--tx)}
+.mi:last-child{border-bottom:0}
+.mi:active{background:var(--chip)}
+@media (hover:hover){.mi:hover{background:var(--chip)}}
+.mic{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.mt2{flex:1;min-width:0;display:flex;flex-direction:column}
+.mt2 b{font-weight:600}
+.mt2 small{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv{flex:none;max-width:34%;font-size:13.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{flex:none;color:var(--sub);font-size:22px;line-height:1;opacity:.55}
+.back{border:0;background:none;color:var(--ac);font-size:16px;font-weight:600;padding:4px 2px;margin:0 0 4px}
+.spg>.box:first-child>h3:first-child{display:none}
+/* 天気 */
+.wx{background:linear-gradient(160deg,var(--card) 40%,var(--acbg));border:1px solid var(--line);border-radius:16px;padding:12px 14px 8px;margin:0 0 12px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.wxt{display:flex;align-items:center;gap:10px}
+.wxnow{display:flex;align-items:center;gap:4px;flex:none}
+.wxi{font-size:34px;line-height:1}
+.wxc{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.wxc small{font-size:18px;font-weight:700}
+.wxinfo{flex:1;min-width:0;display:flex;flex-direction:column;font-size:12.5px;color:var(--sub)}
+.wxinfo b{font-size:15px;color:var(--tx)}
+.wxinfo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wxdays{flex:none;font-size:12.5px;display:flex;flex-direction:column;gap:2px;text-align:right;white-space:nowrap}
+.wxdays span{color:var(--sub);margin-right:3px}
+.wxdays b{font-size:14px}
+.wxdays em,.wxh em{font-style:normal;color:#0369a1;margin-left:3px}
+.wxh{display:flex;margin:10px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
+.wxh div{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11.5px;color:var(--sub);gap:1px}
+.wxh i{font-style:normal;font-size:19px;line-height:1.25}
+.wxh b{font-size:13.5px;color:var(--tx)}
+.wxh em{margin:0}
+.wxu{margin:6px 0 0;font-size:13px;font-weight:600;color:#0369a1;background:rgba(14,165,233,.13);border-radius:8px;padding:5px 10px}
+.wxs{font-size:10.5px;color:var(--sub);text-align:right;margin-top:4px;opacity:.8}
+@media (prefers-color-scheme:dark){.wxdays em,.wxh em,.wxu{color:#7dd3fc}}
+.wxset{display:block;width:100%;border:1px dashed var(--line);background:none;color:var(--sub);border-radius:12px;padding:9px;font-size:13.5px;margin:0 0 12px}
+.wxr{display:flex;flex-direction:column;align-items:flex-start;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;margin-top:6px;text-align:left;color:var(--tx)}
+.wxr span{font-size:12px;color:var(--sub)}
+/* 週間レポート */
+.repb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:16px;padding:12px 14px;margin:0 0 12px;background:linear-gradient(120deg,#0f172a,#1e3a8a);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.repb .ri{font-size:26px;flex:none}
+.repb b{display:block;font-size:14.5px}
+.repb small{font-size:12px;opacity:.85}
+.repb .chev{color:#fff;margin-left:auto;opacity:.8}
+.rhero{border-radius:18px;padding:18px;color:#fff;background:linear-gradient(135deg,#0f172a,#1e3a8a 60%,#2563eb);box-shadow:0 4px 14px rgba(0,0,0,.16);margin:2px 0 14px}
+.rk{font-size:11px;letter-spacing:.22em;opacity:.8;font-weight:700}
+.rt{font-size:22px;font-weight:800;margin:2px 0 12px}
+.rsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rsum div{background:rgba(255,255,255,.13);border-radius:12px;padding:8px 4px;text-align:center;font-size:11.5px}
+.rsum b{display:block;font-size:22px;line-height:1.25}
+.rsum small{font-size:12px}
+.rsec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.rsec>h3{margin:0;font-size:16.5px}
+.rsec>.rd{margin:2px 0 6px;font-size:12.5px;color:var(--sub)}
+.rsec h4{display:flex;align-items:center;gap:6px;margin:14px 0 0;font-size:13.5px;color:var(--ac)}
+.rr{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--tx)}
+.rd+.rr,h4+.rr,.rtop .rr{border-top:0}
+.rtop{list-style:none;margin:0;padding:0}
+.rtop li+li{border-top:1px solid var(--line)}
+.rn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acbg);color:var(--ac);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:1px}
+.rtop li:first-child .rn{background:var(--ac);color:#fff}
+.rr .gi{margin-top:3px}
+.rb{flex:1;min-width:0}
+.rb b{display:block;font-weight:600;font-size:15px;line-height:1.45;word-break:break-word}
+.rb small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.rb .og{display:block;font-size:12px;line-height:1.4;color:var(--sub);word-break:break-word}
+.rsv{color:#f59e0b;font-weight:700}
 </style>
 </head>
 <body>
@@ -267,7 +346,7 @@ html[data-fs=xl] main{zoom:1.3}
 <script>
 'use strict';
 // ニュースアプリ。index.html を変えたら APP_VER と sw.js の VERSION を両方上げる。
-const APP_VER = '8';
+const APP_VER = '9';
 const TABS = [['today', '☀︎', '今日のまとめ'], ['list', '☰', '一覧'], ['saved', '☆', 'あとで読む・履歴'], ['streak', '🔥', '継続の記録'], ['settings', '⚙︎', '設定']];
 
 const $ = id => document.getElementById(id);
@@ -293,7 +372,10 @@ const LS = {
   del(k) { localStorage.removeItem('news.' + k) }
 };
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-function fixSet(s) { s = obj(s); const a = v => Array.isArray(v) ? v.map(String).slice(0, 200) : []; return Object.assign({ order: a(s.order), hidden: a(s.hidden), forget: a(s.forget), goal: [1, 3, 5, 10].includes(+s.goal) ? +s.goal : 3, mute: Array.isArray(s.mute) ? a(s.mute) : ['漫画', 'マンガ', 'まんが', 'コミック'] }, Array.isArray(s.plan) ? { plan: a(s.plan) } : {}) }
+// 天気の場所 {n:名前, lat, lon}(緯度・経度は小数2けた=1kmほどの粗さにする)
+function fixWx(w) { w = obj(w); const lat = +w.lat, lon = +w.lon; return w.lat != null && w.lon != null && isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { n: String(w.n || '').slice(0, 40), lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 } : null }
+// plan・wx は、設定していない端末では項目自体を作らない(ほかの端末の設定を空で上書きしないため)
+function fixSet(s) { s = obj(s); const a = v => Array.isArray(v) ? v.map(String).slice(0, 200) : [], wx = s.wx ? fixWx(s.wx) : null; return Object.assign({ order: a(s.order), hidden: a(s.hidden), forget: a(s.forget), goal: [1, 3, 5, 10].includes(+s.goal) ? +s.goal : 3, mute: Array.isArray(s.mute) ? a(s.mute) : ['漫画', 'マンガ', 'まんが', 'コミック'] }, Array.isArray(s.plan) ? { plan: a(s.plan) } : {}, wx ? { wx } : {}) }
 function fixD(d) { d = obj(d); return { read: obj(d.read), saved: obj(d.saved), kw: obj(d.kw), no: obj(d.no), days: obj(d.days), set: fixSet(d.set) } }
 function fixN(n) { n = obj(n); return { items: Array.isArray(n.items) ? n.items : [], sources: Array.isArray(n.sources) ? n.sources : [], stamp: n.stamp || 0, fetched: n.fetched || 0, got: n.got || 0 } }
 
@@ -302,7 +384,7 @@ let SY = CONN ? LS.get('sync', null) : null; // 同期の記録 {since, known, p
 if (CONN && !SY) SY = { since: 0, known: {}, pending: {}, last: 0 };
 let D = fixD(LS.get('data', null));        // 既読 read{id:時刻} / あとで読む saved{id:記事} / キーワード kw{id:{w,o}} / 興味なし no{id:{t,m,g,w,at}} / 読んだ日 days{'2026-12-06':{c:{端末:件数}}} / 設定 set
 let N = fixN(LS.get('news', null));        // 中継から受け取った記事と取得元
-const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {}, showLow: false, sel: null, calOff: 0, sv: 'saved', planAll: false };
+const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {}, showLow: false, sel: null, calOff: 0, sv: 'saved', planAll: false, sp: '', rep: null, anim: 0 };
 let HIST = LS.get('hist', []); if (!Array.isArray(HIST)) HIST = []; // 開いた記事の履歴(この端末だけ・最大100件)
 let SPK = null; // 読み上げ中の記事 {ids, i}
 document.documentElement.dataset.fs = LS.get('fs', 'm'); // 文字の大きさ(この端末だけ)
@@ -351,13 +433,14 @@ function applyRemote(list) {
   const K = SY.known; let changed = false;
   (list || []).forEach(c => {
     const k = c.kind + ':' + c.id, loc = K[k];
-    if (c.kind === 'd') { // 読んだ日: 端末ごとの数の大きいほうを合わせる(どちらの端末の分も消えないように)
+    if (c.kind === 'd') { // 読んだ日: 端末ごとの数の大きいほうを合わせる(どちらの端末の分も消えないように)。開いた記事 o は端末ごとに長いほう
       if (c.del) return;
-      const rd = obj(c.data), rc = obj(rd.c), rg = obj(rd.g), me = obj(D.days[c.id]), mc = obj(me.c), mg = obj(me.g);
-      const m = Object.assign({}, rc), gg = Object.assign({}, rg);
+      const rd = obj(c.data), rc = obj(rd.c), rg = obj(rd.g), ro = obj(rd.o), me = obj(D.days[c.id]), mc = obj(me.c), mg = obj(me.g), mo = obj(me.o);
+      const m = Object.assign({}, rc), gg = Object.assign({}, rg), oo = Object.assign({}, ro);
       for (const dv in mc) { const a = +mc[dv] || 0, b = +m[dv] || 0; if (a > b || (a === b && mg[dv] && !gg[dv])) { m[dv] = a; if (mg[dv]) gg[dv] = mg[dv] } }
-      D.days[c.id] = Object.keys(gg).length ? { c: m, g: gg } : { c: m }; changed = true;
-      if (Object.keys(m).some(dv => m[dv] !== rc[dv]) || Object.keys(gg).some(dv => JSON.stringify(gg[dv]) !== JSON.stringify(rg[dv]))) { const t = Date.now(); K[k] = [hsh(JSON.stringify(D.days[c.id])), t]; SY.pending[k] = t }
+      for (const dv in mo) if (Array.isArray(mo[dv]) && (!Array.isArray(oo[dv]) || mo[dv].length > oo[dv].length)) oo[dv] = mo[dv];
+      D.days[c.id] = mkDay(c.id, m, gg, oo); changed = true;
+      if (JSON.stringify(D.days[c.id]) !== JSON.stringify(mkDay(c.id, rc, rg, ro))) { const t = Date.now(); K[k] = [hsh(JSON.stringify(D.days[c.id])), t]; SY.pending[k] = t }
       else { delete SY.pending[k]; K[k] = [hsh(JSON.stringify(D.days[c.id])), Math.max(c.u, loc ? loc[1] : 0)] }
       return;
     }
@@ -408,6 +491,17 @@ function pruneRead() {
   const cut = Date.now() - 21 * 864e5; let n = 0;
   for (const id in D.read) if (D.read[id] < cut) { delete D.read[id]; if (SY) { delete SY.known['r:' + id]; delete SY.pending['r:' + id] } n++ }
   if (n) { LS.set('data', D); saveSync() }
+  // 開いた記事の記録(週間レポート用)は OKEEP 日で消す。数(c)とジャンル(g)は残す
+  let m = 0; for (const k in D.days) if (D.days[k] && D.days[k].o && k < oCut()) { D.days[k] = mkDay(k, obj(D.days[k].c), obj(D.days[k].g), {}); m++ }
+  if (m) { LS.set('data', D); track() }
+}
+// 1日分の記録をそろえた形で作る(どの端末でも同じ形になるように)
+const OKEEP = 40;
+const oCut = () => dayKey(new Date(Date.now() - OKEEP * 864e5));
+function mkDay(k, c, g, o) {
+  const r = { c }; if (Object.keys(g).length) r.g = g;
+  if (k >= oCut()) { const oo = {}; for (const dv in o) if (Array.isArray(o[dv]) && o[dv].length) oo[dv] = o[dv]; if (Object.keys(oo).length) r.o = oo }
+  return r;
 }
 
 // ───── 記事の取得 ─────
@@ -534,11 +628,10 @@ function toggleSave(g) {
 const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const dayTotal = k => Object.values(obj(obj(D.days[k]).c)).reduce((a, b) => a + (+b || 0), 0);
 function countRead(gn) {
-  const k = dayKey(new Date()), old = obj(D.days[k]), before = dayTotal(k), r = { c: Object.assign({}, obj(old.c)), g: Object.assign({}, obj(old.g)) };
-  r.c[DEV] = (+r.c[DEV] || 0) + 1;
-  if (gn) { const mine = Object.assign({}, obj(r.g[DEV])); mine[gn] = (+mine[gn] || 0) + 1; r.g[DEV] = mine }
-  if (!Object.keys(r.g).length) delete r.g;
-  D.days[k] = r;
+  const k = dayKey(new Date()), old = obj(D.days[k]), before = dayTotal(k), c = Object.assign({}, obj(old.c)), g = Object.assign({}, obj(old.g));
+  c[DEV] = (+c[DEV] || 0) + 1;
+  if (gn) { const mine = Object.assign({}, obj(g[DEV])); mine[gn] = (+mine[gn] || 0) + 1; g[DEV] = mine }
+  D.days[k] = mkDay(k, c, g, obj(old.o));
   const goal = D.set.goal;
   if (before < goal && before + 1 >= goal) setTimeout(() => toast('🎉 今日の目標達成!🔥 ' + streakInfo().cur + '日連続'), 500);
 }
@@ -618,6 +711,14 @@ function markSpk() {
 function addHist(g) {
   const r = Object.assign({ id: g.top.id }, saveRec(g));
   HIST = [r].concat(HIST.filter(h => h.id !== r.id)).slice(0, 100); LS.set('hist', HIST);
+  logOpen(g);
+}
+// 開いた記事を、その日の記録 o に端末ごとに残す(週間レポートの「気になったニュース」。同期される。1日20件まで。シートの1つのセルに入る量に収めるため)
+function logOpen(g) {
+  const k = dayKey(new Date()), day = obj(D.days[k]), o = Object.assign({}, obj(day.o)), x = g.top;
+  const mine = (Array.isArray(o[DEV]) ? o[DEV] : []).filter(r => r && r.i !== x.id);
+  o[DEV] = mine.concat([{ i: x.id, t: x.e && x.j ? x.j : x.t, l: x.l, m: x.m, g: g.g, d: x.d }]).slice(-20);
+  D.days[k] = mkDay(k, obj(day.c), obj(day.g), o);
 }
 function dayLabel(ms) {
   const d = new Date(ms), t = new Date(), y = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 1);
@@ -625,17 +726,23 @@ function dayLabel(ms) {
 }
 // ───── 注目の言葉(この24時間に、たくさんの記事に出てくる言葉) ─────
 const TSTOP = new Set('ニュース 速報 動画 写真 東京 政府 調査 開催 万円 億円 以上 以下 今回 全国 公式 会見 状況 影響 問題 対策 支援 活用 事業 製品 市場 技術 情報 サービス 時代 現場 ポイント 選び方 基本 考え方 背景 狙い 理由 課題 効果 価格 販売 採用 一部 全体 増加 減少 上昇 低下 前年 同期 予想 見通し 今後 必見 まとめ 特集 連載 第回 ランキング インタビュー'.split(' '));
+function tWords(x) {
+  const text = nk(x.e ? (x.j || '') : x.t).replace(/【[^】]*】|\[[^\]]*\]/g, ' '), ws = new Set();
+  (text.match(/[ァ-ヴー]{2,}|[一-龥々]{2,6}|[a-z][a-z0-9+\-]{1,}/g) || []).forEach(w => { if (!STOP.has(w) && !TSTOP.has(w) && !/^ー+$/.test(w) && !(/^[a-z]/.test(w) && w.length < 2)) ws.add(w) });
+  return ws;
+}
+function topWords(cnt, min, n) {
+  let a = [...cnt].filter(e => e[1] >= min).sort((p, q) => q[1] - p[1] || q[0].length - p[0].length);
+  a = a.filter(e => !a.some(o => o[0] !== e[0] && o[0].includes(e[0]) && o[1] >= e[1] * 0.8)); // 「金融政策」が多ければ「金融」は出さない
+  return a.slice(0, n);
+}
 function trends() {
   const now = Date.now(), gs = genres().filter(shown), cnt = new Map();
   G.list.forEach(g => {
     if (now - g.d > 24 * 36e5 || !gs.includes(g.g) || isNo(g) || isMuted(g)) return;
-    const x = g.top, text = nk(x.e ? (x.j || '') : x.t).replace(/【[^】]*】|\[[^\]]*\]/g, ' '), ws = new Set();
-    (text.match(/[ァ-ヴー]{2,}|[一-龥々]{2,6}|[a-z][a-z0-9+\-]{1,}/g) || []).forEach(w => { if (!STOP.has(w) && !TSTOP.has(w) && !/^ー+$/.test(w) && !(/^[a-z]/.test(w) && w.length < 2)) ws.add(w) });
-    ws.forEach(w => cnt.set(w, (cnt.get(w) || 0) + 1 + Math.min(g.media - 1, 3) * 0.5));
+    tWords(g.top).forEach(w => cnt.set(w, (cnt.get(w) || 0) + 1 + Math.min(g.media - 1, 3) * 0.5));
   });
-  let a = [...cnt].filter(e => e[1] >= 3).sort((p, q) => q[1] - p[1] || q[0].length - p[0].length);
-  a = a.filter(e => !a.some(o => o[0] !== e[0] && o[0].includes(e[0]) && o[1] >= e[1] * 0.8)); // 「金融政策」が多ければ「金融」は出さない
-  return a.slice(0, 10);
+  return topWords(cnt, 3, 10);
 }
 const twLabel = w => /^[a-z]/.test(w) && w.length <= 5 ? w.toUpperCase() : w;
 function trendRow() {
@@ -708,6 +815,186 @@ function savePlan() {
 }
 const planDirty = () => { const e = $('pIn'); return !!e && e.value !== (D.set.plan || []).join('\n') }; // 書きかけを消さないため
 
+
+// ───── 週間レポート(毎週月曜の朝5時から、先週(月〜日)の分を作って端末に残す) ─────
+// 主要ニュースの材料: 記事が届くたびに「複数の媒体が報じた・今日のまとめに入った・登録キーワードを含む」記事を
+// この端末の wlog に15日分ためる(アプリには4日分しか届かないため)。気になったニュースは days の o(同期)と「あとで読む」。
+const WEEK = 7 * 864e5;
+let REPS = LS.get('reps', []); if (!Array.isArray(REPS)) REPS = [];
+function monday(d) { const t = new Date(d.getFullYear(), d.getMonth(), d.getDate()); t.setDate(t.getDate() - (t.getDay() + 6) % 7); return t }
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+function logWeek() {
+  if (!G || G.logged || !CONN) return; G.logged = 1;
+  const W = obj(LS.get('wlog', {})), now = Date.now(), pk = new Set(todayPick().map(g => g.id));
+  G.list.forEach(g => {
+    if (now - g.d > 8 * 864e5 || isNo(g) || isMuted(g)) return;
+    const p = pk.has(g.id), k = kwHit(g); if (g.media < 2 && !p && !k) return;
+    const x = g.top, o = W[g.id];
+    W[g.id] = { t: x.t, j: x.j || '', l: x.l, m: x.m, d: x.d, g: g.g, e: x.e ? 1 : 0, n: Math.max(g.media, o ? o.n : 0), p: p || (o && o.p) ? 1 : 0, k: k ? 1 : 0 };
+  });
+  const cut = now - 15 * 864e5; let ids = Object.keys(W).filter(id => W[id] && W[id].d >= cut);
+  if (ids.length > 900) ids = ids.sort((a, b) => W[b].n - W[a].n).slice(0, 900);
+  const out = {}; ids.forEach(id => { out[id] = W[id] }); LS.set('wlog', out);
+}
+function buildReport(ws) {
+  const from = ws.getTime(), to = addDays(ws, 7).getTime(), gs = genres().filter(shown), W = obj(LS.get('wlog', {}));
+  const muted = t => MU.some(w => nk(t).includes(w));
+  const recs = Object.keys(W).map(id => Object.assign({ i: id }, W[id])).filter(r => r.d >= from && r.d < to && gs.includes(r.g) && !muted(r.t + ' ' + r.j + ' ' + r.m)).sort((a, b) => b.n - a.n || b.p - a.p || b.d - a.d);
+  // 同じ話題(見出しの2文字ずつの組が6割以上同じ・URLが同じ)は1つにまとめる。何日も続いた話題は点を上げる
+  const cl = [];
+  recs.forEach(r => {
+    const bg = bigrams(normT(r.t)), u = normUrl(r.l); let best = 0, bc = null;
+    for (const c of cl) {
+      if (c.e !== r.e) continue;
+      if (c.u === u) { bc = c; best = 1; break }
+      let s = 0; for (const b of bg) if (c.bg.has(b)) s++;
+      const sc = bg.size + c.bg.size ? 2 * s / (bg.size + c.bg.size) : 0; if (sc > best) { best = sc; bc = c }
+    }
+    if (bc && best >= 0.6) { if (r.p) bc.p = 1; if (r.k) bc.k = 1; bc.days.add(dayKey(new Date(r.d))) }
+    else cl.push({ r, e: r.e, u, bg, n: r.n, p: r.p, k: r.k, days: new Set([dayKey(new Date(r.d))]) });
+  });
+  cl.forEach(c => { c.s = c.n + (c.p ? 1 : 0) + (c.k ? 1.5 : 0) + (c.days.size - 1) * 0.7 });
+  cl.sort((a, b) => b.s - a.s);
+  const rec = c => { const x = c.r, tr = x.e && x.j; return { i: x.i, t: tr ? x.j : x.t, o: tr ? x.t : '', l: x.l, m: x.m, d: x.d, g: x.g, n: c.n } };
+  const top = [], tc = {}; // 主要ニュース5件(1つのジャンルから2件まで)
+  for (const c of cl) { if (top.length >= 5) break; if ((tc[c.r.g] || 0) >= 2) continue; top.push(c); tc[c.r.g] = (tc[c.r.g] || 0) + 1 }
+  const gen = gs.map(g => [g, cl.filter(c => c.r.g === g && !top.includes(c)).slice(0, 2).map(rec)]).filter(e => e[1].length);
+  // 気になったニュース(開いた記事・あとで読むに入れた記事)
+  const keys = [0, 1, 2, 3, 4, 5, 6].map(i => dayKey(addDays(ws, i))), mine = [], seen = new Set(), seenT = new Set();
+  const add = (x, sv) => {
+    if (!x || !x.i || !x.t) return; const nt = normT(x.t), e = mine.find(y => y.i === x.i || (nt && normT(y.t) === nt));
+    if (e) { if (sv) e.s = 1; return }
+    if (muted(x.t)) return; seen.add(x.i); seenT.add(nt); mine.push({ i: x.i, t: x.t, l: x.l, m: x.m, g: x.g, d: x.d || 0, s: sv ? 1 : 0 });
+  };
+  keys.forEach(k => Object.values(obj(obj(D.days[k]).o)).forEach(a => (Array.isArray(a) ? a : []).forEach(x => add(x, 0))));
+  HIST.forEach(h => { if (h.at >= from && h.at < to) add({ i: h.id, t: h.e && h.j ? h.j : h.t, l: h.l, m: h.m, g: h.g, d: h.d }, 0) });
+  Object.keys(D.saved).forEach(id => { const s = D.saved[id]; if (s.at >= from && s.at < to) add({ i: id, t: s.e && s.j ? s.j : s.t, l: s.l, m: s.m, g: s.g, d: s.d }, 1) });
+  mine.sort((a, b) => b.d - a.d);
+  // 読んだ記録
+  const days = keys.map(dayTotal), sum = days.reduce((a, b) => a + b, 0);
+  let prev = 0; for (let i = 1; i <= 7; i++) prev += dayTotal(dayKey(addDays(ws, -i)));
+  const gc = {}; keys.forEach(k => Object.values(obj(obj(D.days[k]).g)).forEach(o => { o = obj(o); for (const gn in o) gc[gn] = (gc[gn] || 0) + (+o[gn] || 0) }));
+  // 注目の言葉
+  const cnt = new Map(); cl.forEach(c => tWords(c.r).forEach(w => cnt.set(w, (cnt.get(w) || 0) + 1 + Math.min(c.n - 1, 3) * 0.5)));
+  return { w: keys[0], top: top.map(rec), gen, mine: mine.slice(0, 30), days, sum, prev, ok: days.filter(n => n >= D.set.goal).length, goal: D.set.goal, gc: Object.entries(gc).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]), words: topWords(cnt, 4, 12).map(e => e[0]), at: Date.now() };
+}
+function checkReport() {
+  if (!CONN) return;
+  const now = new Date(), ws = monday(now); if (now - ws < 5 * 36e5) return; // 月曜の朝5時から
+  const k = dayKey(addDays(ws, -7)); if (REPS.some(r => r.w === k)) return;
+  const r = buildReport(addDays(ws, -7)); if (!r.top.length && !r.sum && !r.mine.length) return;
+  REPS = [r].concat(REPS).slice(0, 8); LS.set('reps', REPS); LS.set('repNew', k);
+}
+const repRange = (w, sep) => { const a = new Date(w + 'T00:00:00'), b = addDays(a, 6); return (a.getMonth() + 1) + '/' + a.getDate() + (sep || '〜') + (b.getMonth() + 1) + '/' + b.getDate() };
+function repBanner() {
+  const k = LS.get('repNew', ''), r = k && REPS.find(x => x.w === k); if (!r) return '';
+  return '<button class="repb" data-act="rep" data-v="' + esc(k) + '"><span class="ri">📰</span><span><b>先週の週間レポートが届きました</b><small>' + repRange(k) + '・主要ニュース ' + r.top.length + '件・気になったニュース ' + r.mine.length + '件</small></span><span class="chev">›</span></button>';
+}
+const rDate = ms => { const d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate() + '(' + '日月火水木金土'[d.getDay()] + ')' };
+function rrow(x, num) {
+  const ok = G && G.byId.has(x.i);
+  return '<a class="rr" href="' + esc(safeUrl(x.l)) + '" target="_blank" rel="noopener noreferrer"' + (ok ? ' data-act="ropen" data-v="' + esc(x.i) + '"' : '') + '>' + (num ? '<span class="rn">' + num + '</span>' : ic(x.g)) +
+    '<span class="rb"><b>' + (x.s ? '<span class="rsv">★ </span>' : '') + esc(x.t) + '</b>' + (x.o ? '<span class="og" lang="en">' + esc(x.o) + '</span>' : '') +
+    '<small>' + (num ? esc(x.g) + '・' : '') + esc(x.m) + (x.n >= 2 ? '・' + x.n + '媒体が報じた' : '') + (x.d ? '・' + rDate(x.d) : '') + '</small></span></a>';
+}
+const backBar = (label, act, v) => '<button class="back" data-act="' + act + '" data-v="' + esc(v || '') + '">‹ ' + label + '</button>';
+function barChart(arr, goal) { // arr: [{w:ラベル, n:件数, hi:数字を出す}]
+  const mx = Math.max(goal, ...arr.map(x => x.n), 1);
+  return '<div class="week" role="img" aria-label="1日ごとに読んだ数"><div class="gl" style="bottom:' + (16 + Math.round(goal / mx * 80)) + 'px"><span>目標 ' + goal + '</span></div>' +
+    arr.map(x => '<div class="wb' + (x.n >= goal ? ' ok' : '') + '" title="' + esc(x.w) + ' ' + x.n + '件"><em>' + (x.n && x.hi ? x.n : '') + '</em><i style="height:' + Math.round(x.n / mx * 80) + 'px"></i><span>' + x.w + '</span></div>').join('') + '</div>';
+}
+const gBars = ga => { const mx = ga.length ? ga[0][1] : 1; return ga.slice(0, 6).map(e => '<div class="gbar" title="' + esc(e[0]) + ' ' + e[1] + '件"><span class="nm">' + ic(e[0]) + esc(e[0]) + '</span><span class="tr"><i style="width:' + Math.round(e[1] / mx * 100) + '%"></i></span><b>' + e[1] + '件</b></div>').join('') };
+function getRep(key) { return key === 'live' ? buildReport(monday(new Date())) : REPS.find(x => x.w === key) }
+function vReport(key) {
+  const live = key === 'live', r = getRep(key);
+  let h = backBar('記録', 'repback');
+  if (!r) return h + '<p class="empty">レポートが見つかりません</p>';
+  const a = new Date(r.w + 'T00:00:00'), b = addDays(a, 6), f = d => (d.getMonth() + 1) + '月' + d.getDate() + '日', diff = r.sum - r.prev;
+  const sec = (icon, t, d, body) => '<section class="rsec"><h3>' + icon + ' ' + t + '</h3>' + (d ? '<p class="rd">' + d + '</p>' : '') + body + '</section>';
+  h += '<div class="rhero"><div class="rk">WEEKLY REPORT' + (live ? ' ・ 途中経過' : '') + '</div><div class="rt">' + f(a) + '〜' + f(b) + '</div>' +
+    '<div class="rsum"><div><b>' + r.sum + '</b>読んだ記事</div><div><b>' + r.ok + '<small>/7</small></b>目標達成の日</div><div><b>' + (r.prev || r.sum ? (diff >= 0 ? '+' : '') + diff : '—') + '</b>前の週との差</div></div></div>';
+  h += sec('📰', '今週の主要ニュース', '多くの媒体が報じた話題・何日も続いた話題です', r.top.length ? '<ol class="rtop">' + r.top.map((x, i) => '<li>' + rrow(x, i + 1) + '</li>').join('') + '</ol>' : '<p class="p small sub">まだ材料がありません。アプリを開くたびに、その時点の記事から集めます。</p>');
+  if (r.gen.length) h += sec('🗂', 'ジャンル別のニュース', '', r.gen.map(e => '<h4>' + ic(e[0]) + esc(e[0]) + '</h4>' + e[1].map(x => rrow(x)).join('')).join(''));
+  h += sec('⭐', '気になったニュース', '開いた記事と「あとで読む」に入れた記事(★)です。iPhone と PC の両方の分です', r.mine.length ? r.mine.map(x => rrow(x)).join('') : '<p class="p small sub">この週に開いた記事はありません。</p>');
+  const wd = '月火水木金土日';
+  h += sec('📊', '読んだ記録', '', '<p class="p">この週は <b>' + r.sum + '件</b> 読みました' + (r.prev || r.sum ? '<span class="small sub">(前の週より ' + (diff >= 0 ? '+' : '') + diff + '件)</span>' : '') + '</p>' +
+    barChart(r.days.map((n, i) => ({ w: wd[i], n, hi: n === Math.max(...r.days) })), r.goal) + (r.gc.length ? '<p class="p small">いちばん読んだのは <b>「' + esc(r.gc[0][0]) + '」</b> です。</p>' + gBars(r.gc) : ''));
+  if (r.words.length) h += sec('📈', 'この週の注目の言葉', '見出しによく出てきた言葉です。押すと、いまある記事からさがします', '<div class="trend" style="flex-wrap:wrap">' + r.words.map(w => '<button class="tw" data-act="tw" data-v="' + esc(w) + '">' + esc(twLabel(w)) + '</button>').join('') + '</div>');
+  h += '<button class="btn sub" data-act="rshare" data-v="' + esc(key) + '">↗ このレポートを共有する</button>';
+  if (live) h += '<p class="p small sub" style="text-align:center;margin-top:12px">毎週月曜の朝に、先週の分のレポートができます。</p>';
+  return h;
+}
+function shareReport(key) {
+  const r = getRep(key); if (!r) return;
+  const title = '週間レポート ' + repRange(r.w);
+  const text = [title, '', '■ 主要ニュース'].concat(r.top.map((x, i) => (i + 1) + '. ' + x.t + '\n' + x.l), r.mine.length ? ['', '■ 気になったニュース'].concat(r.mine.slice(0, 10).map(x => '・' + x.t + '\n' + x.l)) : []).join('\n');
+  const copy = () => { if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('コピーしました'), () => toast('コピーできませんでした')); else toast('この端末では共有できません') };
+  if (navigator.share) navigator.share({ title, text }).catch(err => { if (err && err.name !== 'AbortError') copy() }); else copy();
+}
+function repList() {
+  const nk2 = LS.get('repNew', ''), ws = monday(new Date());
+  return '<div class="mgh">📰 週間レポート</div><div class="menu">' +
+    '<button class="mi" data-act="rep" data-v="live"><span class="mic" style="background:rgba(37,99,235,.14)">🗞</span><span class="mt2"><b>今週の途中経過</b><small>' + (ws.getMonth() + 1) + '/' + ws.getDate() + '〜 ・ 毎週月曜の朝に先週の分ができます</small></span><span class="chev">›</span></button>' +
+    REPS.map(r => '<button class="mi" data-act="rep" data-v="' + esc(r.w) + '"><span class="mic" style="background:rgba(15,23,42,.1)">📰</span><span class="mt2"><b>' + repRange(r.w) + (r.w === nk2 ? ' <span class="new">NEW</span>' : '') + '</b><small>読んだ ' + r.sum + '件・主要ニュース ' + r.top.length + '件・気になった ' + r.mine.length + '件</small></span><span class="chev">›</span></button>').join('') + '</div>';
+}
+
+// ───── 天気(Open-Meteo。登録不要・無料。送るのは緯度・経度だけ) ─────
+let wxBusy = false, WXR = [];
+const WXC = c => c === 0 ? ['☀️', '快晴'] : c === 1 ? ['🌤️', '晴れ'] : c === 2 ? ['⛅', '晴れ時々くもり'] : c === 3 ? ['☁️', 'くもり'] : c <= 48 ? ['🌫️', '霧'] : c <= 57 ? ['🌦️', '霧雨'] : c <= 67 ? ['🌧️', c === 65 || c === 67 ? '強い雨' : '雨'] : c <= 77 ? ['❄️', '雪'] : c <= 82 ? ['🌦️', 'にわか雨'] : c <= 86 ? ['🌨️', 'にわか雪'] : ['⛈️', '雷雨'];
+function wxLoad(force) {
+  const w = D.set.wx; if (!w || wxBusy || navigator.onLine === false) return;
+  const c = LS.get('wxc', null), key = w.lat + ',' + w.lon;
+  if (!force && c && c.k === key && Date.now() - c.at < 30 * 60000) return;
+  wxBusy = true;
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + w.lat + '&longitude=' + w.lon + '&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2')
+    .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
+    .then(j => { if (j && j.daily && j.hourly) { LS.set('wxc', { k: key, at: Date.now(), j }); if (UI.tab === 'today') softRender() } })
+    .catch(() => {}).then(() => { wxBusy = false });
+}
+function wxCard() {
+  const w = D.set.wx;
+  if (!w) return CONN ? '<button class="wxset" data-act="sp" data-v="wx">🌤 天気を表示する(場所を決める)</button>' : '';
+  const c = LS.get('wxc', null); wxLoad(false);
+  if (!c || c.k !== w.lat + ',' + w.lon) return '<section class="wx"><p class="p small sub">📍 ' + esc(w.n) + ' の天気を読み込んでいます…</p></section>';
+  const j = c.j, d = j.daily, h = j.hourly, cur = j.current || {}, now = new Date(), today = dayKey(now), ti = (d.time || []).indexOf(today);
+  if (ti < 0) return '<section class="wx"><p class="p small sub">📍 ' + esc(w.n) + ':天気を更新できませんでした(ネットにつながると表示します)</p></section>';
+  let i0 = (h.time || []).indexOf(today + 'T' + pad(now.getHours()) + ':00'); if (i0 < 0) i0 = 0;
+  const fresh = Date.now() - c.at < 3 * 36e5, code = fresh && cur.weather_code != null ? cur.weather_code : h.weather_code[i0], temp = fresh && cur.temperature_2m != null ? cur.temperature_2m : h.temperature_2m[i0];
+  const t = WXC(code), r = n => Math.round(n), pp = v => v == null ? '' : '<em>☔' + v + '%</em>';
+  const day = (i, label) => d.time[i] ? '<div><span>' + label + '</span>' + (label === '明日' ? WXC(d.weather_code[i])[0] + ' ' : '') + '<b>' + r(d.temperature_2m_max[i]) + '°</b>/' + r(d.temperature_2m_min[i]) + '°' + pp(d.precipitation_probability_max[i]) + '</div>' : '';
+  let hrs = ''; for (let k = 0, i = i0; k < 6 && i < h.time.length; k++, i += 3) hrs += '<div><span>' + (k ? +h.time[i].slice(11, 13) + '時' : '今') + '</span><i>' + WXC(h.weather_code[i])[0] + '</i><b>' + r(h.temperature_2m[i]) + '°</b>' + pp(h.precipitation_probability[i]) + '</div>';
+  let rain = 0; for (let i = i0; i < h.time.length && h.time[i].slice(0, 10) === today; i++) rain = Math.max(rain, +h.precipitation_probability[i] || 0);
+  const tm = d.time[ti + 1] ? +d.precipitation_probability_max[ti + 1] || 0 : 0;
+  const um = rain >= 50 ? '☂ このあと雨の予報です。傘があると安心です(最大 ' + rain + '%)' : now.getHours() >= 17 && tm >= 50 ? '☂ 明日は雨の予報です(最大 ' + tm + '%)' : '';
+  return '<section class="wx" aria-label="天気"><div class="wxt"><div class="wxnow"><span class="wxi">' + t[0] + '</span><span class="wxc">' + r(temp) + '<small>°</small></span></div>' +
+    '<div class="wxinfo"><b>' + t[1] + '</b><span>📍 ' + esc(w.n) + '</span></div><div class="wxdays">' + day(ti, '今日') + day(ti + 1, '明日') + '</div></div>' +
+    '<div class="wxh">' + hrs + '</div>' + (um ? '<p class="wxu">' + um + '</p>' : '') + '<div class="wxs">天気データ: Open-Meteo.com ・ ' + hm(c.at) + ' 取得</div></section>';
+}
+function vWx() {
+  const w = D.set.wx;
+  let h = '<section class="box"><h3>天気</h3><p class="p small sub">「今日」に、今の天気・今日と明日の最高/最低気温・3時間ごとの予報を出します。雨が降りそうなときは傘のお知らせも出します。</p>';
+  h += w ? '<div class="li"><span class="grow">📍 <b>' + esc(w.n) + '</b></span><button class="btn danger mini" data-act="wxoff">表示をやめる</button></div>' : '<p class="p">まだ場所が決まっていません。</p>';
+  h += '<label class="l" for="wIn">市区町村の名前でさがす</label><div class="row"><input id="wIn" placeholder="例:さいたま市" autocomplete="off" enterkeyhint="search"><button class="btn mini" data-act="wxfind">さがす</button></div><div id="wRes"></div><p class="err" id="wErr"></p>';
+  h += '<button class="btn sub" data-act="wxgeo">📍 今いる場所を使う</button>';
+  h += '<p class="p small sub" style="margin-top:12px">天気は Open-Meteo(登録のいらない無料の天気サービス)から取ります。送るのは場所の緯度・経度(1km ほどの粗さ)だけです。場所はこの端末とスプレッドシートにだけ保存し、つないだ端末どうしで同期されます。</p></section>';
+  return h;
+}
+async function wxFind() {
+  const q = $('wIn').value.trim(); if (!q) return;
+  const res = $('wRes'), err = m => { $('wErr').textContent = m }; err(''); res.innerHTML = '<p class="p small sub">さがしています…</p>';
+  const get = async s => { const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=ja&countryCode=JP&name=' + encodeURIComponent(s)); if (!r.ok) throw new Error(); const j = await r.json(); return Array.isArray(j.results) ? j.results : [] };
+  try {
+    let L = await get(q); if (!L.length && !/[市区町村]$/.test(q)) for (const s of ['市', '町', '区', '村']) { L = await get(q + s); if (L.length) break }
+    WXR = L;
+    res.innerHTML = L.map((p, i) => '<button class="wxr" data-act="wxpick" data-v="' + i + '"><b>' + esc(p.name) + '</b><span>' + esc([p.admin1, p.admin2].filter((v, k, a) => v && a.indexOf(v) === k && v !== p.name).join(' ')) + '</span></button>').join('');
+    if (!L.length) err('見つかりませんでした。「○○市」「○○町」のように入れてみてください');
+  } catch (e) { res.innerHTML = ''; err('さがせませんでした(ネットにつながっているか確かめてください)') }
+}
+function wxSet(n, lat, lon) {
+  const wx = fixWx({ n, lat, lon }); if (!wx) return;
+  D.set.wx = wx; saveD(); LS.del('wxc'); render(); wxLoad(true); toast('📍 ' + wx.n + ' の天気を表示します');
+}
+
 // ───── 画面 ─────
 function card(g, savedView) {
   const x = g.top, read = isRead(g), saved = isSaved(g), en = !!x.e, tr = en && x.j, n = g.items.length - 1, op = UI.open[g.id], id = esc(g.id);
@@ -778,14 +1065,14 @@ function noNews() {
 }
 function vToday() {
   if (!CONN) return welcome();
-  if (!G.list.length) return planCard() + noNews();
+  if (!G.list.length) return repBanner() + wxCard() + planCard() + noNews();
   const pick = todayPick(), d = new Date(), hr = d.getHours(), nRead = pick.filter(isRead).length;
   const k = hr >= 4 && hr < 10 ? 'morning' : hr >= 10 && hr < 17 ? 'day' : 'night';
   const hello = { morning: 'おはようございます', day: 'こんにちは', night: 'こんばんは' }[k], st = streakInfo();
   const msg = !pick.length ? '' : nRead >= pick.length ? '今日のまとめは全部読みました!' : nRead ? 'あと ' + (pick.length - nRead) + ' 件です' : '気になる記事から読んでみましょう';
   let h = '<div class="hero ' + k + '"><div class="ht"><div class="hg">' + hello + '<button class="hpill" data-act="tab" data-v="streak">🔥 ' + (st.cur ? st.cur + '日連続' : '記録') + '</button></div><div class="hdt">' + (d.getMonth() + 1) + '月' + d.getDate() + '日(' + '日月火水木金土'[d.getDay()] + ')のまとめ</div>' +
     '<div class="pb"><i style="width:' + (pick.length ? Math.round(nRead / pick.length * 100) : 0) + '%"></i></div><div class="hs">読んだ ' + nRead + ' / ' + pick.length + '　' + msg + '</div></div><div class="hi">' + heroArt(k) + '</div></div>';
-  h += planCard() + trendRow();
+  h += repBanner() + wxCard() + planCard() + trendRow();
   if (!pick.length) return h + '<p class="empty">この2日間の新しい記事はありません</p>';
   h += '<div class="selrow"><span>今日の目標 ' + Math.min(st.todayN, st.goal) + ' / ' + st.goal + ' 件' + (st.todayOk ? ' 🎉' : '') + '</span>' + btns() + '</div>';
   const by = {}; pick.forEach(g => (by[g.g] = by[g.g] || []).push(g));
@@ -839,11 +1126,13 @@ function medal(on, n) {
     '<text x="25" y="' + (n > 99 ? 40 : 41) + '" text-anchor="middle" font-size="' + (n > 99 ? 12 : 15) + '" font-weight="800" fill="' + (on ? '#7c2d12' : '#94a3b8') + '">' + n + '</text></svg>';
 }
 function vStreak() {
+  if (UI.rep) return vReport(UI.rep);
   const s = streakInfo(), left = Math.max(0, s.goal - s.todayN);
   const msg = s.todayOk ? '今日の目標は達成!明日もつづけよう' : s.cur ? '今日あと ' + left + ' 件読むと ' + (s.cur + 1) + ' 日連続!' : '今日 ' + s.goal + ' 件読んで、1日目をはじめよう';
   let h = '<div class="stk' + (s.cur ? '' : ' zero') + '"><div class="fl">' + FIRE + '</div><div><div class="cap">連続で読んだ日数</div><div class="big">' + s.cur + '<small>日</small></div>' +
     '<div class="dots">' + Array.from({ length: s.goal }, (_, i) => '<i class="' + (i < s.todayN ? 'on' : '') + '"></i>').join('') + '</div><div class="msg">' + msg + '</div></div></div>';
   h += '<div class="stats"><div class="stat"><b>' + s.best + '</b>最長(日)</div><div class="stat"><b>' + s.total + '</b>達成した日</div><div class="stat"><b>' + s.todayN + '</b>今日読んだ</div></div>';
+  if (CONN) h += repList();
   h += vWeek(s);
   // カレンダー
   const now = new Date(), base = new Date(now.getFullYear(), now.getMonth() + UI.calOff, 1), y = base.getFullYear(), m = base.getMonth(), tk = dayKey(now), days = new Date(y, m + 1, 0).getDate();
@@ -868,46 +1157,66 @@ function vWeek(s) {
   const t = new Date(), tk = dayKey(t), wk = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - i), k = dayKey(d); wk.push({ k, w: k === tk ? '今日' : '日月火水木金土'[d.getDay()], n: dayTotal(k) }) }
   let prev = 0; for (let i = 7; i < 14; i++) prev += dayTotal(dayKey(new Date(t.getFullYear(), t.getMonth(), t.getDate() - i)));
-  const sum = wk.reduce((a, x) => a + x.n, 0), top = Math.max(...wk.map(x => x.n)), mx = Math.max(s.goal, top, 1);
+  const sum = wk.reduce((a, x) => a + x.n, 0), top = Math.max(...wk.map(x => x.n));
   const gc = {}; wk.forEach(x => Object.values(obj(obj(D.days[x.k]).g)).forEach(o => { o = obj(o); for (const gn in o) gc[gn] = (gc[gn] || 0) + (+o[gn] || 0) }));
-  const ga = Object.entries(gc).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]), gmx = ga.length ? ga[0][1] : 1;
+  const ga = Object.entries(gc).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]);
   const diff = sum - prev;
-  let h = '<section class="box"><h3>週のふりかえり</h3><p class="p">この7日間で <b>' + sum + '件</b> 読みました' + (prev || sum ? '<span class="small sub">(その前の7日間より ' + (diff >= 0 ? '+' : '') + diff + '件)</span>' : '') + '</p>';
-  h += '<div class="week" role="img" aria-label="この7日間に読んだ数">' + '<div class="gl" style="bottom:' + (16 + Math.round(s.goal / mx * 80)) + 'px"><span>目標 ' + s.goal + '</span></div>' +
-    wk.map(x => '<div class="wb' + (x.n >= s.goal ? ' ok' : '') + '" title="' + esc(x.w) + ' ' + x.n + '件"><em>' + (x.n && (x.k === tk || x.n === top) ? x.n : '') + '</em><i style="height:' + Math.round(x.n / mx * 80) + 'px"></i><span>' + x.w + '</span></div>').join('') + '</div>';
+  let h = '<section class="box" style="margin-top:14px"><h3>週のふりかえり</h3><p class="p">この7日間で <b>' + sum + '件</b> 読みました' + (prev || sum ? '<span class="small sub">(その前の7日間より ' + (diff >= 0 ? '+' : '') + diff + '件)</span>' : '') + '</p>';
+  h += barChart(wk.map(x => ({ w: x.w, n: x.n, hi: x.k === tk || x.n === top })), s.goal);
   if (ga.length) {
     h += '<p class="p small">いちばん読んだのは <b>「' + esc(ga[0][0]) + '」</b> です。</p>';
-    h += ga.slice(0, 6).map(e => '<div class="gbar" title="' + esc(e[0]) + ' ' + e[1] + '件"><span class="nm">' + ic(e[0]) + esc(e[0]) + '</span><span class="tr"><i style="width:' + Math.round(e[1] / gmx * 100) + '%"></i></span><b>' + e[1] + '件</b></div>').join('');
+    h += gBars(ga);
   } else h += '<p class="p small sub">ジャンル別の数は、版5から読んだ分を集計します。</p>';
   return h + '</section>';
 }
+// ───── 設定(一覧から項目を選ぶと、詳しい画面が開く) ─────
+const SPAGES = {
+  conn: { i: '🔗', c: 'rgba(37,99,235,.14)', t: '中継とのつながり', d: '同期・接続コード', need: 1, v: () => syncErr ? '⚠ エラー' : syncing ? '同期中' : 'つながっています', f: () => '<section class="box"><h3>中継とのつながり</h3><p class="p" id="syStat">' + syncStatus() + '</p><p class="p small sub">' + esc(newsStatus()) + '</p><button class="btn sub" data-act="syncNow">今すぐ同期</button><button class="btn sub" data-act="code">ほかの端末用の接続コード</button><button class="btn danger" data-act="disconnect">この端末の接続をやめる</button></section>' },
+  genres: { i: '🗂', c: 'rgba(124,58,237,.14)', t: 'ジャンルの順番と表示', d: '並べ替え・表示しないジャンル', need: 1, v: () => genres().filter(shown).length + '/' + genres().length, f: () => vGenres() || '<p class="empty">まだジャンルがありません</p>' },
+  sources: { i: '📡', c: 'rgba(14,165,233,.15)', t: '取得元', d: 'RSS・Googleニュースのキーワード', need: 1, v: () => N.sources.length + 'か所', f: vSources },
+  kw: { i: '⭐', c: 'rgba(245,158,11,.17)', t: '登録キーワード', d: '「今日」で優先する言葉', need: 0, v: () => kws().length + '件', f: vKw },
+  mute: { i: '🙈', c: 'rgba(100,116,139,.16)', t: '表示しない言葉', d: 'この言葉を含む記事は出さない', need: 0, v: () => D.set.mute.length + '語', f: vMute },
+  no: { i: '✕', c: 'rgba(225,29,72,.13)', t: '興味なし', d: '「興味なし」にした記事と言葉', need: 0, v: () => Object.keys(D.no).length + '件', f: vNo },
+  wx: { i: '🌤', c: 'rgba(14,165,233,.15)', t: '天気', d: '「今日」に出す場所', need: 0, v: () => D.set.wx ? D.set.wx.n : '未設定', f: vWx },
+  plan: { i: '🗓', c: 'rgba(22,163,74,.14)', t: '曜日の予定', d: 'ごみの日・コープなど', need: 0, v: () => (D.set.plan || []).length ? planList().filter(p => !p.k).length + '件' : '未設定', f: vPlan },
+  look: { i: '🔠', c: 'rgba(37,99,235,.14)', t: '文字の大きさ', d: 'この端末だけの設定', need: 0, v: () => ({ s: '小', m: '中', l: '大', xl: '特大' })[document.documentElement.dataset.fs] || '中', f: vLook },
+  help: { i: '💡', c: 'rgba(245,158,11,.17)', t: '使い方', d: 'スワイプ・読み上げ・翻訳など', need: 0, v: () => '', f: vHelp },
+  data: { i: '💾', c: 'rgba(100,116,139,.16)', t: 'この端末のデータ', d: '版の番号・データを消す', need: 0, v: () => '版 ' + APP_VER, f: () => '<section class="box"><h3>この端末のデータ</h3><p class="p small sub">版 ' + APP_VER + ' / 既読の記録 ' + Object.keys(D.read).length + '件 / あとで読む ' + Object.keys(D.saved).length + '件 / 週間レポート ' + REPS.length + '件</p><button class="btn danger" data-act="reset">この端末のデータをすべて消す</button></section>' }
+};
+const SGROUPS = [['', ['conn']], ['ニュース', ['genres', 'sources', 'kw', 'mute', 'no']], ['くらし', ['wx', 'plan']], ['表示・そのほか', ['look', 'help', 'data']]];
 function vSettings() {
+  const P = SPAGES[UI.sp];
+  if (P && (!P.need || CONN)) return backBar('設定', 'sp', '') + '<div class="hd"><h2>' + P.t + '</h2></div><div class="spg">' + P.f() + '</div>';
+  UI.sp = '';
   let h = '<div class="hd"><h2>設定</h2></div>';
   if (!CONN) {
     h += '<section class="box"><h3>中継(スプレッドシート)につなぐ</h3><p class="p">スプレッドシート「ニュース設定」の Apps Script で出した「ウェブアプリのURL」と、「設定」シートの「合言葉」を入れます。2台目の端末では、1台目でコピーした「接続コード」を上の欄に貼るだけでOKです。</p>' +
       '<label class="l" for="cUrl">ウェブアプリのURL または 接続コード</label><input id="cUrl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…">' +
       '<label class="l" for="cKey">合言葉(接続コードのときは空欄)</label><input id="cKey" autocomplete="off" autocapitalize="off" spellcheck="false">' +
       '<p class="err" id="cErr"></p><button class="btn" id="cBtn" data-act="connect">つなぐ</button></section>';
-  } else {
-    h += '<section class="box"><h3>中継とのつながり</h3><p class="p" id="syStat">' + syncStatus() + '</p><p class="p small sub">' + esc(newsStatus()) + '</p>' +
-      '<button class="btn sub" data-act="syncNow">今すぐ同期</button><button class="btn sub" data-act="code">ほかの端末用の接続コード</button><button class="btn danger" data-act="disconnect">この端末の接続をやめる</button></section>';
-    h += vGenres() + vSources();
   }
+  SGROUPS.forEach(([title, ks]) => {
+    const rows = ks.filter(k => !SPAGES[k].need || CONN); if (!rows.length) return;
+    h += (title ? '<div class="mgh">' + title + '</div>' : '') + '<div class="menu">' + rows.map(k => { const p = SPAGES[k]; return '<button class="mi" data-act="sp" data-v="' + k + '"><span class="mic" style="background:' + p.c + '">' + p.i + '</span><span class="mt2"><b>' + p.t + '</b><small>' + p.d + '</small></span><span class="mv">' + esc(p.v()) + '</span><span class="chev">›</span></button>' }).join('') + '</div>';
+  });
+  return h;
+}
+function vLook() {
   const fs = document.documentElement.dataset.fs;
-  h += '<section class="box"><h3>文字の大きさ</h3><p class="p small sub">記事の画面の大きさを変えます(この端末だけの設定です)。</p><div class="chips">' + [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']].map(o => '<button class="chip' + (fs === o[0] ? ' on' : '') + '" data-act="fs" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></section>';
-  h += vPlan() + vKw() + vMute() + vNo();
-  h += '<section class="box"><h3>使い方</h3><ul class="p small" style="padding-left:1.2em;margin:0">' +
+  return '<section class="box"><h3>文字の大きさ</h3><p class="p small sub">記事の画面の大きさを変えます(この端末だけの設定です)。</p><div class="chips">' + [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']].map(o => '<button class="chip' + (fs === o[0] ? ' on' : '') + '" data-act="fs" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></section>';
+}
+function vHelp() {
+  return '<section class="box"><h3>使い方</h3><ul class="p small" style="padding-left:1.2em;margin:0">' +
     '<li>見出しを押すと、元のサイトで記事を読めます(既読になります)。このアプリは見出し・短い説明だけを表示し、本文は取り込みません。</li>' +
     '<li>英語の記事は見出しだけ機械翻訳しています。本文は、iPhone の Safari ならアドレス欄の「ぁあ」→「Webサイトを翻訳」、PC の Chrome・Edge なら右クリック →「日本語に翻訳」で読めます。</li>' +
     '<li>中継は1時間ごとに新しい記事を集めます。右上の ↻ で今すぐ集めることもできます。</li>' +
-    '<li>既読・あとで読む・登録キーワード・ジャンルの順番・興味なし・継続の記録は、つないだ端末どうしで同期されます。</li>' +
+    '<li>既読・あとで読む・登録キーワード・ジャンルの順番・興味なし・継続の記録・予定・天気の場所は、つないだ端末どうしで同期されます。</li>' +
     '<li>「☑ まとめて選ぶ」で記事を選び、まとめて既読・あとで読む・興味なしにできます(カードのどこを押しても選べます)。</li>' +
     '<li>前に開いたときより後に届いた記事には <span class="new">NEW</span> が付きます。</li>' +
     '<li>スマホでは、カードを<b>右にすべらせると既読</b>、<b>左にすべらせるとあとで読む</b>になります。画面のいちばん上で下に引っぱると、新しい記事を取りに行きます。</li>' +
     '<li>「🔊 読み上げ」で、画面の未読の見出しを声で読み上げます(画面を消すと止まります)。「↗ 共有」で LINE などに送れます。</li>' +
-    '<li>「保存」タブの「🕘 読んだ履歴」に、開いた記事が残ります(この端末だけ)。「📈 注目」は、この24時間に多くの記事に出てきた言葉です。</li></ul></section>';
-  h += '<section class="box"><h3>この端末のデータ</h3><p class="p small sub">版 ' + APP_VER + ' / 既読の記録 ' + Object.keys(D.read).length + '件 / あとで読む ' + Object.keys(D.saved).length + '件</p><button class="btn danger" data-act="reset">この端末のデータをすべて消す</button></section>';
-  return h;
+    '<li>「保存」タブの「🕘 読んだ履歴」に、開いた記事が残ります(この端末だけ)。「📈 注目」は、この24時間に多くの記事に出てきた言葉です。</li>' +
+    '<li>毎週月曜の朝に、先週の「週間レポート」ができます(主要ニュース・気になったニュース・読んだ記録・注目の言葉)。「記録」タブから前の週の分も見られます。主要ニュースは、アプリを開いたときに届いている記事から集めるので、3日以上開かない日が続くと少し抜けることがあります。</li></ul></section>';
 }
 function newsStatus() {
   if (newsBusy) return '記事を取得しています…';
@@ -998,8 +1307,11 @@ function render() {
   if (!G) G = buildGroups();
   if (!NG) NG = buildNo();
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
+  if (CONN) { logWeek(); checkReport() }
   renderSide(); updTop();
-  $('main').innerHTML = UI.tab === 'today' ? vToday() : UI.tab === 'list' ? vList() : UI.tab === 'saved' ? vSaved() : UI.tab === 'streak' ? vStreak() : vSettings();
+  const m = $('main');
+  m.innerHTML = UI.tab === 'today' ? vToday() : UI.tab === 'list' ? vList() : UI.tab === 'saved' ? vSaved() : UI.tab === 'streak' ? vStreak() : vSettings();
+  if (UI.anim) { UI.anim = 0; m.classList.remove('enter'); void m.offsetWidth; m.classList.add('enter') } // 画面が切り替わったときだけ、ふわっと出す
   updBar();
 }
 function setList() { const l = $('list'); if (l) l.innerHTML = listHtml(); updBar() }
@@ -1080,7 +1392,20 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, v = t.dataset.v, id = t.dataset.id;
   switch (a) {
-    case 'tab': if (SPK) speakStop(); UI.tab = v; UI.limit = 80; UI.sel = null; UI.calOff = 0; render(); scrollTo(0, 0); break;
+    case 'tab': if (planDirty() && !confirm('予定の変更がまだ保存されていません。保存せずに移りますか?')) break; if (SPK) speakStop(); UI.tab = v; UI.limit = 80; UI.sel = null; UI.calOff = 0; UI.sp = ''; UI.rep = null; UI.anim = 1; render(); scrollTo(0, 0); break;
+    case 'sp': if (planDirty() && !confirm('予定の変更がまだ保存されていません。保存せずに戻りますか?')) break; if (SPK) speakStop(); UI.tab = 'settings'; UI.sp = v; UI.sel = null; UI.anim = 1; render(); scrollTo(0, 0); break;
+    case 'rep': if (SPK) speakStop(); UI.tab = 'streak'; UI.rep = v; UI.sel = null; UI.anim = 1; if (v === LS.get('repNew', '')) LS.del('repNew'); render(); scrollTo(0, 0); break;
+    case 'repback': UI.rep = null; UI.anim = 1; render(); scrollTo(0, 0); break;
+    case 'ropen': { const g = G && G.byId.get(v); if (g) { addHist(g); if (!isRead(g)) markRead(g, true); else saveD() } break } // リンクはそのまま開く
+    case 'rshare': shareReport(v); break;
+    case 'wxfind': wxFind(); break;
+    case 'wxpick': { const p = WXR[+v]; if (p) wxSet(p.name, p.latitude, p.longitude); break }
+    case 'wxgeo':
+      if (!navigator.geolocation) { toast('この端末では場所を調べられません'); break }
+      toast('場所を調べています…');
+      navigator.geolocation.getCurrentPosition(pos => wxSet('今いる場所', pos.coords.latitude, pos.coords.longitude), () => toast('場所を調べられませんでした(位置情報の許可を確かめてください)'), { timeout: 15000, maximumAge: 600000 });
+      break;
+    case 'wxoff': if (!confirm('天気の表示をやめますか?')) break; delete D.set.wx; saveD(); LS.del('wxc'); render(); break;
     case 'sv': UI.sv = v; UI.sel = null; render(); break;
     case 'hclear': if (confirm('読んだ履歴を消しますか?(既読の印や継続の記録は消えません)')) { HIST = []; LS.set('hist', HIST); render() } break;
     case 'fs': LS.set('fs', v); document.documentElement.dataset.fs = v; render(); break;
@@ -1101,7 +1426,7 @@ document.addEventListener('click', e => {
     case 'genre': if (UI.tab !== 'list') UI.sel = null; UI.tab = 'list'; UI.genre = v; UI.kwOnly = false; UI.limit = 80; render(); scrollTo(0, 0); break;
     case 'kwonly': UI.kwOnly = !UI.kwOnly; UI.genre = ''; UI.limit = 80; render(); break;
     case 'kwside': UI.tab = 'list'; UI.kwOnly = true; UI.genre = ''; UI.limit = 80; render(); scrollTo(0, 0); break;
-    case 'open': { const g = findG(id); if (g) { addHist(g); if (!isRead(g)) { markRead(g, true); setTimeout(softRender, 400) } } break } // リンクはそのまま開く
+    case 'open': { const g = findG(id); if (g) { addHist(g); if (!isRead(g)) { markRead(g, true); setTimeout(softRender, 400) } else saveD() } break } // リンクはそのまま開く
     case 'read': { const g = findG(id); if (g) { markRead(g, !isRead(g)); softRender() } break }
     case 'save': { const g = findG(id); if (g) { toggleSave(g); softRender() } break }
     case 'same': UI.open[id] = !UI.open[id]; softRender(); break;
@@ -1112,7 +1437,7 @@ document.addEventListener('click', e => {
     case 'showlow': UI.showLow = !UI.showLow; setList(); break;
     case 'more': UI.limit += 80; setList(); break;
     case 'unread': UI.unread = t.checked; UI.limit = 80; setList(); break;
-    case 'refresh': if (!CONN) { UI.tab = 'settings'; render(); break } loadNews(true); sync(); break;
+    case 'refresh': if (!CONN) { UI.tab = 'settings'; render(); break } loadNews(true); sync(); wxLoad(true); break;
     case 'connect': connect(); break;
     case 'syncNow': sync(); loadNews(false); break;
     case 'code': openSheet('<h3>ほかの端末用の接続コード</h3><p class="p small">ほかの端末(iPhone・PC)でこのアプリを開き、「設定」の上の欄に貼り付けて「つなぐ」を押します。このコードを知っている人はあなたの中継を使えるので、人には教えないでください。</p><input id="codeBox" readonly value="' + esc(makeCode()) + '"><button class="btn" data-act="copy">コピーする</button><button class="btn sub" data-act="close">閉じる</button>'); break;
@@ -1142,7 +1467,7 @@ document.addEventListener('click', e => {
 });
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet() });
 document.addEventListener('input', e => { if (e.target.id === 'q') { UI.q = e.target.value; UI.limit = 80; setList() } });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'kIn') { e.preventDefault(); addKw() } if (e.key === 'Enter' && e.target.id === 'mIn') { e.preventDefault(); addMute() } if (e.key === 'Escape' && !$('sheet').hidden) closeSheet() });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'kIn') { e.preventDefault(); addKw() } if (e.key === 'Enter' && e.target.id === 'mIn') { e.preventDefault(); addMute() } if (e.key === 'Enter' && e.target.id === 'wIn') { e.preventDefault(); wxFind() } if (e.key === 'Escape' && !$('sheet').hidden) closeSheet() });
 addEventListener('pagehide', () => LS.set('seen', Date.now()));
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { LS.set('seen', Date.now()); return }
@@ -1210,7 +1535,7 @@ function pullMove(dy) {
 }
 function pullEnd() {
   const p = $('ptr'); p.classList.add('back'); p.style.opacity = 0; p.style.transform = 'translate(-50%,-50px)';
-  if (TS.h >= 60) { loadNews(true); sync() }
+  if (TS.h >= 60) { loadNews(true); sync(); wxLoad(true) }
 }
 
 // ───── 起動 ─────
