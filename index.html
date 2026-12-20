@@ -308,6 +308,35 @@ html[data-fs=xl] main{zoom:1.3}
 .rb small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
 .rb .og{display:block;font-size:12px;line-height:1.4;color:var(--sub);word-break:break-word}
 .rsv{color:#f59e0b;font-weight:700}
+.jh{cursor:pointer;border-radius:6px;transition:filter .25s}
+.jh:not(.on){filter:blur(5px);user-select:none;-webkit-user-select:none;background:var(--chip)}
+.card .dx,.card .dj{-webkit-line-clamp:4}
+.card .dj{color:var(--tx);opacity:.8}
+.enc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-top:4px solid #f59e0b}
+.enc .enh{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin-bottom:6px}
+.enc .enh small{font-weight:400;color:var(--sub);font-size:11.5px;margin-left:auto}
+.enc .ttl{font-size:17px}
+.enc .ex{font-size:14px;margin:8px 0 0;line-height:1.5}
+.enc .tj{font-size:13.5px;color:var(--sub);margin-top:3px;line-height:1.5}
+.enc.done{border-top-color:#16a34a}
+.wchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.wchip{border:1px solid var(--line);background:var(--chip);border-radius:14px;padding:3px 10px;font-size:13.5px;color:var(--tx)}
+.wchip.on{border-color:#f59e0b;background:rgba(245,158,11,.16)}
+.wres{min-height:54px;margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:14.5px}
+.wres b{font-size:17px;margin-right:6px}
+.wres .btn{margin:8px 0 0;padding:7px 12px;font-size:14px;width:auto}
+.say{border:none;background:none;font-size:16px;padding:0 4px;cursor:pointer}
+.wsrc{font-size:13px;color:var(--sub);margin:0 0 8px}
+.wrow{display:flex;gap:6px;margin-top:8px}.wrow input{flex:1}.wrow .btn{width:auto;margin:0;padding:8px 12px}
+.wd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.wd.ok{opacity:.6}
+.wd .wt{display:flex;align-items:center;gap:4px}
+.wd .wt b{font-size:17px}
+.wd .wj{margin:3px 0 0;font-size:14.5px;display:inline-block;padding:0 4px}
+.wd .ws{font-size:12.5px;color:var(--sub);margin:5px 0 0;line-height:1.45}
+.wd .ws mark{background:rgba(245,158,11,.25);color:inherit;border-radius:3px;padding:0 2px}
+.wd .wt .acts{margin:0 0 0 auto}
+.wd .wt .acts button{padding:3px 9px;font-size:12px}
 </style>
 </head>
 <body>
@@ -346,7 +375,7 @@ html[data-fs=xl] main{zoom:1.3}
 <script>
 'use strict';
 // ニュースアプリ。index.html を変えたら APP_VER と sw.js の VERSION を両方上げる。
-const APP_VER = '9';
+const APP_VER = '10';
 const TABS = [['today', '☀︎', '今日のまとめ'], ['list', '☰', '一覧'], ['saved', '☆', 'あとで読む・履歴'], ['streak', '🔥', '継続の記録'], ['settings', '⚙︎', '設定']];
 
 const $ = id => document.getElementById(id);
@@ -376,7 +405,7 @@ const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 function fixWx(w) { w = obj(w); const lat = +w.lat, lon = +w.lon; return w.lat != null && w.lon != null && isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { n: String(w.n || '').slice(0, 40), lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 } : null }
 // plan・wx は、設定していない端末では項目自体を作らない(ほかの端末の設定を空で上書きしないため)
 function fixSet(s) { s = obj(s); const a = v => Array.isArray(v) ? v.map(String).slice(0, 200) : [], wx = s.wx ? fixWx(s.wx) : null; return Object.assign({ order: a(s.order), hidden: a(s.hidden), forget: a(s.forget), goal: [1, 3, 5, 10].includes(+s.goal) ? +s.goal : 3, mute: Array.isArray(s.mute) ? a(s.mute) : ['漫画', 'マンガ', 'まんが', 'コミック'] }, Array.isArray(s.plan) ? { plan: a(s.plan) } : {}, wx ? { wx } : {}) }
-function fixD(d) { d = obj(d); return { read: obj(d.read), saved: obj(d.saved), kw: obj(d.kw), no: obj(d.no), days: obj(d.days), set: fixSet(d.set) } }
+function fixD(d) { d = obj(d); return { read: obj(d.read), saved: obj(d.saved), kw: obj(d.kw), no: obj(d.no), days: obj(d.days), words: obj(d.words), set: fixSet(d.set) } }
 function fixN(n) { n = obj(n); return { items: Array.isArray(n.items) ? n.items : [], sources: Array.isArray(n.sources) ? n.sources : [], stamp: n.stamp || 0, fetched: n.fetched || 0, got: n.got || 0 } }
 
 let CONN = LS.get('conn', null);           // 中継の {url, key}
@@ -384,7 +413,8 @@ let SY = CONN ? LS.get('sync', null) : null; // 同期の記録 {since, known, p
 if (CONN && !SY) SY = { since: 0, known: {}, pending: {}, last: 0 };
 let D = fixD(LS.get('data', null));        // 既読 read{id:時刻} / あとで読む saved{id:記事} / キーワード kw{id:{w,o}} / 興味なし no{id:{t,m,g,w,at}} / 読んだ日 days{'2026-12-06':{c:{端末:件数}}} / 設定 set
 let N = fixN(LS.get('news', null));        // 中継から受け取った記事と取得元
-const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {}, showLow: false, sel: null, calOff: 0, sv: 'saved', planAll: false, sp: '', rep: null, anim: 0 };
+const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {}, showLow: false, sel: null, calOff: 0, sv: 'saved', wHide: null, planAll: false, sp: '', rep: null, anim: 0 };
+let ENH = !!LS.get('enHide', false); // 英語の勉強: 訳をかくす(この端末だけ)
 let HIST = LS.get('hist', []); if (!Array.isArray(HIST)) HIST = []; // 開いた記事の履歴(この端末だけ・最大100件)
 let SPK = null; // 読み上げ中の記事 {ids, i}
 document.documentElement.dataset.fs = LS.get('fs', 'm'); // 文字の大きさ(この端末だけ)
@@ -404,6 +434,7 @@ function recs() {
   for (const id in D.kw) m['k:' + id] = D.kw[id];
   for (const id in D.no) m['n:' + id] = D.no[id];
   for (const id in D.days) m['d:' + id] = D.days[id];
+  for (const id in D.words) m['w:' + id] = D.words[id];
   m['s:settings'] = D.set;
   return m;
 }
@@ -450,6 +481,7 @@ function applyRemote(list) {
     else if (c.kind === 'b') { if (c.del) delete D.saved[c.id]; else { D.saved[c.id] = obj(c.data); val = D.saved[c.id] } }
     else if (c.kind === 'k') { if (c.del) delete D.kw[c.id]; else { D.kw[c.id] = obj(c.data); val = D.kw[c.id] } }
     else if (c.kind === 'n') { if (c.del) delete D.no[c.id]; else { D.no[c.id] = obj(c.data); val = D.no[c.id] } }
+    else if (c.kind === 'w') { if (c.del) delete D.words[c.id]; else { D.words[c.id] = obj(c.data); val = D.words[c.id] } }
     else if (c.kind === 's') { if (c.del) return; D.set = fixSet(c.data); val = D.set }
     else return;
     delete SY.pending[k]; changed = true;
@@ -617,7 +649,7 @@ function markRead(g, on) {
   else g.items.forEach(x => { delete D.read[x.id] });
   saveD();
 }
-const saveRec = g => { const x = g.top; return { t: x.t, j: x.j || '', l: x.l, m: x.m, d: x.d, g: g.g, e: x.e ? 1 : 0, at: Date.now() } };
+const saveRec = g => { const x = g.top; return Object.assign({ t: x.t, j: x.j || '', l: x.l, m: x.m, d: x.d, g: g.g, e: x.e ? 1 : 0, at: Date.now() }, x.e && x.x ? { x: x.x, xj: x.xj || '' } : {}) };
 function toggleSave(g) {
   if (isSaved(g)) { g.items.forEach(x => { delete D.saved[x.id] }); toast('あとで読むから外しました') }
   else { D.saved[g.top.id] = saveRec(g); toast('あとで読むに入れました') }
@@ -995,22 +1027,116 @@ function wxSet(n, lat, lon) {
   D.set.wx = wx; saveD(); LS.del('wxc'); render(); wxLoad(true); toast('📍 ' + wx.n + ' の天気を表示します');
 }
 
+// ───── 英語の勉強(今日の英語ニュース・単語・単語帳) ─────
+const ESTOP = new Set("the and for with from that this these those into onto over under about after before than then them they their there here what when where which while will would could should can may might must have has had been being were was are its not but all any some more most such very also just only even much many each other another our your you his her who whom whose how why new says said say use uses used using make makes made get gets got one two three first last year years week day days time today now out off way via per like".split(' '));
+function enWords(s) { // 英語の文から単語を出す(短い語・よくある語は除く。FDA のような略語は大文字のまま)
+  const out = [], seen = new Set();
+  (String(s || '').match(/[A-Za-z][A-Za-z'’\-]*[A-Za-z]/g) || []).forEach(w => {
+    w = w.replace(/’/g, "'").replace(/'s$/i, ''); const lo = w.toLowerCase();
+    if (lo.length < 3 || ESTOP.has(lo) || seen.has(lo)) return;
+    seen.add(lo); out.push(/^[A-Z0-9\-]{2,}$/.test(w) ? w : lo);
+  });
+  return out;
+}
+const wKey = w => String(w).toLowerCase();
+let WDC = LS.get('wdc', {}); if (!WDC || typeof WDC !== 'object') WDC = {}; // 調べた意味(この端末に覚えておく・300語まで)
+let WCTX = null; // 単語の画面で使っている記事 {id, s:見出し, l:リンク}
+async function lookWord(w) {
+  if (WDC[w]) return WDC[w];
+  const r = await api({ action: 'word', w });
+  WDC[w] = r.j; const ks = Object.keys(WDC); if (ks.length > 300) ks.slice(0, ks.length - 300).forEach(k => delete WDC[k]);
+  LS.set('wdc', WDC);
+  return r.j;
+}
+function sayEn(w) { if (!('speechSynthesis' in window)) { toast('この端末では読み上げできません'); return } speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u) }
+function openWords(g, w) {
+  const x = g.top, ws = enWords(x.t + ' ' + (x.x || '')); WCTX = { id: g.id, s: x.t, x: x.x || '', l: x.l };
+  openSheet('<h3>📖 単語を調べる</h3><p class="wsrc" lang="en">' + esc(x.t) + '</p><div class="wchips">' + ws.map(v => '<button class="wchip" data-act="wlook" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('') + '</div>' +
+    '<div class="wres" id="wres"><span class="sub small">単語を押すと、意味(機械翻訳)が出ます。</span></div>' +
+    '<div class="wrow"><input id="wq" placeholder="ほかの言葉(例: yield rate)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="btn sub" data-act="wlookq">調べる</button></div>' +
+    '<button class="btn sub" data-act="close">閉じる</button>');
+  if (w) showWord(w);
+}
+async function showWord(w) {
+  w = String(w || '').trim().replace(/\s+/g, ' '); const box = $('wres'); if (!w || !box) return;
+  if (!/^[A-Za-z][A-Za-z' \-]{0,39}$/.test(w)) { box.innerHTML = '<span class="err">英語の単語(40文字まで)を入れてください</span>'; return }
+  document.querySelectorAll('.wchip').forEach(b => b.classList.toggle('on', b.dataset.v === w));
+  box.innerHTML = '<span class="sub">調べています…</span>';
+  try {
+    const j = await lookWord(w); if ($('wres') !== box) return;
+    const inB = !!D.words[wKey(w)];
+    box.innerHTML = '<b lang="en">' + esc(w) + '</b><button class="say" data-act="wsay" data-v="' + esc(w) + '" aria-label="発音を聞く">🔊</button><span>' + esc(j) + '</span> <span class="mt">機械翻訳</span><br>' +
+      (inB ? '<button class="btn sub" disabled>✓ 単語帳に入っています</button>' : '<button class="btn" data-act="wadd" data-v="' + esc(w) + '">＋ 単語帳に入れる</button>');
+  } catch (e) { if ($('wres') === box) box.innerHTML = '<span class="err">' + esc(e.message) + '</span>' }
+}
+function addWord(w) {
+  const k = wKey(w), j = WDC[w]; if (!j) return;
+  const has = t => new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(t || ''); // 例文は、その単語が入っているほう(見出しか説明文)
+  const ex = !WCTX ? '' : has(WCTX.s) || !has(WCTX.x) ? WCTX.s : WCTX.x;
+  D.words[k] = { w, j, s: String(ex).slice(0, 200), l: WCTX ? WCTX.l : '', at: Date.now(), ok: 0 };
+  saveD(); toast('単語帳に入れました(' + Object.keys(D.words).length + '語)'); showWord(w);
+}
+const wordList = () => Object.keys(D.words).map(id => Object.assign({ id }, D.words[id])).filter(x => x.w).sort((a, b) => (a.ok || 0) - (b.ok || 0) || (b.at || 0) - (a.at || 0));
+function markWord(s, w) { const re = new RegExp('\\b(' + esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i'); return esc(s).replace(re, '<mark>$1</mark>') }
+function vWords() {
+  const L = wordList(), ok = L.filter(x => x.ok).length, hide = UI.wHide == null ? ENH : UI.wHide;
+  if (!L.length) return '<p class="empty">英語の記事の「📖 単語」や「今日の英語ニュース」で単語を押し、「＋ 単語帳に入れる」を押すと、ここにたまります。<br>iPhone と PC で同期されます。</p>';
+  const h = '<div class="selrow"><span>' + L.length + '語・覚えた ' + ok + '語</span><span class="sbs"><button class="selbtn' + (hide ? ' on' : '') + '" data-act="whide">' + (hide ? '👁 意味を出す' : '🙈 意味をかくす') + '</button></span></div>';
+  return h + L.map(x => '<div class="wd' + (x.ok ? ' ok' : '') + '"><div class="wt"><b lang="en">' + esc(x.w) + '</b><button class="say" data-act="wsay" data-v="' + esc(x.w) + '" aria-label="発音を聞く">🔊</button><span class="acts"><button data-act="wok" data-v="' + esc(x.id) + '" class="' + (x.ok ? 'on' : '') + '">' + (x.ok ? '✓ 覚えた' : '覚えた?') + '</button><button data-act="wdel" data-v="' + esc(x.id) + '">削除</button></span></div>' +
+    '<div class="wj' + (hide ? ' jh' : '') + '" data-act="reveal">' + esc(x.j) + '</div>' + (x.s ? '<p class="ws" lang="en">' + (x.l ? '<a href="' + esc(safeUrl(x.l)) + '" target="_blank" rel="noopener noreferrer" style="color:inherit">' + markWord(x.s, x.w) + '</a>' : markWord(x.s, x.w)) + '</p>' : '') + '</div>').join('');
+}
+// 今日の英語ニュース: 1日1本(説明文の訳があるもの・登録キーワード・未読を優先)。選んだ記事はその日のあいだ変えない
+function enCands() {
+  const cut = Date.now() - 2 * 864e5;
+  return G.list.filter(g => g.top.e && g.top.j && g.top.d >= cut && !isNo(g) && !isMuted(g))
+    .map(g => ({ g, s: (g.top.xj ? 6 : g.top.x ? 2 : 0) + (kwHit(g) ? 3 : 0) + (isRead(g) ? -8 : 0) + Math.min(3, g.items.length - 1) + (g.top.d - cut) / 864e5 }))
+    .sort((a, b) => b.s - a.s).map(c => c.g);
+}
+function enPick(skip) {
+  const k = dayKey(new Date()); let st = LS.get('enDay', null);
+  if (!st || st.k !== k || !Array.isArray(st.sk)) st = { k, id: '', sk: [] };
+  if (skip && st.id) st.sk = st.sk.concat(st.id).slice(-30);
+  let g = !skip && st.id ? G.byId.get(st.id) : null;
+  if (!g) { const c = enCands(), n = c.filter(x => !st.sk.includes(x.id)); g = n[0] || c[0] || null; if (skip && !n.length) st.sk = []; st.id = g ? g.id : ''; LS.set('enDay', st) }
+  return g;
+}
+function enCard() {
+  const g = enPick(); if (!g) return '';
+  const x = g.top, id = esc(g.id), done = isRead(g), ws = enWords(x.t + ' ' + (x.x || '')).sort((a, b) => b.length - a.length).slice(0, 8);
+  const tj = s => '<div class="tj' + (ENH ? ' jh' : '') + '" data-act="reveal">' + esc(s) + '</div>';
+  return '<section class="enc' + (done ? ' done' : '') + '"><div class="enh">🔤 今日の英語ニュース<small>' + esc(g.g) + '・' + esc(x.m) + '</small></div>' +
+    '<a class="ttl" lang="en" href="' + esc(safeUrl(x.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '">' + esc(x.t) + '</a>' + tj(x.j) +
+    (x.x ? '<p class="ex" lang="en">' + esc(x.x) + '</p>' + (x.xj ? tj(x.xj) : '') : '') +
+    (ws.length ? '<div class="wchips">' + ws.map(w => '<button class="wchip" data-act="wopen" data-id="' + id + '" data-v="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div>' : '') +
+    '<div class="acts">' + (done ? '<button class="on" disabled>✓ 読みました</button>' : '<button data-act="enok" data-id="' + id + '">✓ 読めた</button>') + '<button data-act="words" data-id="' + id + '">📖 単語</button><button data-act="ensay" data-id="' + id + '">🔊 英語で聞く</button><button data-act="enskip">↻ ほかの記事</button></div>' +
+    '<p class="hint">' + (ENH ? 'ぼかした訳は、押すと見えます。' : '') + '訳は機械翻訳です。単語を押すと意味が出ます。</p></section>';
+}
+function vEn() {
+  return '<section class="box"><h3>英語の勉強</h3><p class="p small sub">英語の記事を「英語を先に・訳はあとで」読む形にできます(この端末だけの設定です)。</p>' +
+    '<label class="tg" style="display:flex;gap:8px;align-items:center;font-size:15px;margin:6px 0 10px"><input type="checkbox" data-act="enhide"' + (ENH ? ' checked' : '') + '>訳をかくす(押すと見える)</label>' +
+    '<ul class="p small" style="padding-left:1.2em;margin:0"><li>「今日」に、毎日1本「今日の英語ニュース」が出ます。読んだら「✓ 読めた」を押すと、継続の記録にも数えます。</li><li>英語の記事の「📖 単語」で、見出しと説明文の単語の意味を調べられます。機械翻訳なので、大事な言葉は辞書でも確かめてください。</li><li>「＋ 単語帳に入れる」で残した単語は、「保存」タブの「📖 単語帳」で見返せます。iPhone と PC で同期されます。</li><li>訳しているのは、見出しと RSS に載っている短い説明文だけです。本文はブラウザの翻訳機能で読めます。</li></ul>' +
+    '<button class="btn sub" data-act="gowords">📖 単語帳を開く(' + Object.keys(D.words).length + '語)</button></section>';
+}
+
 // ───── 画面 ─────
 function card(g, savedView) {
   const x = g.top, read = isRead(g), saved = isSaved(g), en = !!x.e, tr = en && x.j, n = g.items.length - 1, op = UI.open[g.id], id = esc(g.id);
   const pk = UI.sel && UI.sel.has(g.id);
   let h = '<article class="card' + (read ? ' read' : '') + (pk ? ' picked' : '') + (SPK && SPK.ids[SPK.i] === g.id ? ' spk' : '') + '" data-id="' + id + '"><div class="cm">' + (UI.sel ? '<label class="ck"><input type="checkbox" data-act="pick" data-id="' + id + '"' + (pk ? ' checked' : '') + ' aria-label="選ぶ"></label>' : '') + '<div class="ill">' + art(g.g) + '</div><div class="cb">';
   h += '<div class="meta">' + (!savedView && isNew(g) ? '<span class="new">NEW</span>' : '') + '<span class="gn">' + esc(g.g) + '</span><span>' + esc(x.m) + '</span><span>' + ago(x.d) + '</span>' + (tr ? '<span class="mt">機械翻訳</span>' : '') + '</div>';
-  h += '<a class="ttl" href="' + esc(safeUrl(x.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '">' + esc(tr ? x.j : x.t) + '</a>';
-  if (tr) h += '<div class="orig" lang="en">' + esc(x.t) + '</div>';
+  const hide = tr && ENH; // 英語の勉強: 英語を先に出し、訳はぼかす(押すと見える)
+  h += '<a class="ttl" href="' + esc(safeUrl(x.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '"' + (hide ? ' lang="en"' : '') + '>' + esc(tr && !hide ? x.j : x.t) + '</a>';
+  if (hide) h += '<div class="orig jh" data-act="reveal">' + esc(x.j) + '</div>';
+  else if (tr) h += '<div class="orig" lang="en">' + esc(x.t) + '</div>';
   if (x.x && !en) h += '<p class="desc">' + esc(x.x) + '</p>';
+  if (x.x && en) h += '<p class="desc dx" lang="en">' + esc(x.x) + '</p>' + (x.xj ? '<p class="desc dj' + (ENH ? ' jh" data-act="reveal' : '') + '">' + esc(x.xj) + '</p>' : '');
   h += '</div></div>';
   h += '<div class="acts"><button data-act="save" data-id="' + id + '" class="' + (saved ? 'on' : '') + '">' + (saved ? '★ 保存済み' : '☆ あとで読む') + '</button>' +
     '<button data-act="read" data-id="' + id + '">' + (read ? '↩ 未読に戻す' : '✓ 既読にする') + '</button>' +
     (n > 0 ? '<button data-act="same" data-id="' + id + '" class="' + (op ? 'on' : '') + '">' + (op ? '▲' : '▼') + ' 同じ話題 ' + n + '件</button>' : '') +
-    (savedView ? '' : '<button data-act="no" data-id="' + id + '">✕ 興味なし</button>') + '<button data-act="share" data-id="' + id + '">↗ 共有</button></div>';
+    (savedView ? '' : '<button data-act="no" data-id="' + id + '">✕ 興味なし</button>') + (en ? '<button data-act="words" data-id="' + id + '">📖 単語</button>' : '') + '<button data-act="share" data-id="' + id + '">↗ 共有</button></div>';
   if (n > 0 && op) h += '<div class="same">' + g.items.slice(1).map(i => '<a href="' + esc(safeUrl(i.l)) + '" target="_blank" rel="noopener noreferrer" data-act="open" data-id="' + id + '"><span>' + esc(i.m) + '・' + ago(i.d) + '</span>' + esc(i.e && i.j ? i.j : i.t) + '</a>').join('') + '</div>';
-  if (en) h += '<p class="hint">本文は英語です。ブラウザの翻訳機能で日本語にして読めます(設定 → 使い方)。</p>';
+  if (en) h += '<p class="hint">本文は英語です。ブラウザの翻訳機能で日本語にして読めます(設定 → 使い方)。' + (x.xj ? '説明文の訳も機械翻訳です。' : '') + '</p>';
   return h + '</article>';
 }
 // ───── イラスト(ジャンルの名前から絵を選ぶ。素材は使わず、ここで描いている) ─────
@@ -1072,7 +1198,7 @@ function vToday() {
   const msg = !pick.length ? '' : nRead >= pick.length ? '今日のまとめは全部読みました!' : nRead ? 'あと ' + (pick.length - nRead) + ' 件です' : '気になる記事から読んでみましょう';
   let h = '<div class="hero ' + k + '"><div class="ht"><div class="hg">' + hello + '<button class="hpill" data-act="tab" data-v="streak">🔥 ' + (st.cur ? st.cur + '日連続' : '記録') + '</button></div><div class="hdt">' + (d.getMonth() + 1) + '月' + d.getDate() + '日(' + '日月火水木金土'[d.getDay()] + ')のまとめ</div>' +
     '<div class="pb"><i style="width:' + (pick.length ? Math.round(nRead / pick.length * 100) : 0) + '%"></i></div><div class="hs">読んだ ' + nRead + ' / ' + pick.length + '　' + msg + '</div></div><div class="hi">' + heroArt(k) + '</div></div>';
-  h += repBanner() + wxCard() + planCard() + trendRow();
+  h += repBanner() + wxCard() + planCard() + enCard() + trendRow();
   if (!pick.length) return h + '<p class="empty">この2日間の新しい記事はありません</p>';
   h += '<div class="selrow"><span>今日の目標 ' + Math.min(st.todayN, st.goal) + ' / ' + st.goal + ' 件' + (st.todayOk ? ' 🎉' : '') + '</span>' + btns() + '</div>';
   const by = {}; pick.forEach(g => (by[g.g] = by[g.g] || []).push(g));
@@ -1105,7 +1231,8 @@ function vList() {
 }
 function vSaved() {
   const L = Object.keys(D.saved).map(id => Object.assign({ id }, D.saved[id])).sort((a, b) => (b.at || 0) - (a.at || 0)), hist = UI.sv === 'hist';
-  let h = '<div class="seg2"><button class="chip' + (hist ? '' : ' on') + '" data-act="sv" data-v="saved">☆ あとで読む ' + L.length + '</button><button class="chip' + (hist ? ' on' : '') + '" data-act="sv" data-v="hist">🕘 読んだ履歴 ' + HIST.length + '</button></div>';
+  let h = '<div class="seg2"><button class="chip' + (hist ? '' : ' on') + '" data-act="sv" data-v="saved">☆ あとで読む ' + L.length + '</button><button class="chip' + (hist ? ' on' : '') + '" data-act="sv" data-v="hist">🕘 読んだ履歴 ' + HIST.length + '</button><button class="chip' + (UI.sv === 'words' ? ' on' : '') + '" data-act="sv" data-v="words">📖 単語帳 ' + Object.keys(D.words).length + '</button></div>';
+  if (UI.sv === 'words') return h.replace('chip on" data-act="sv" data-v="saved"', 'chip" data-act="sv" data-v="saved"') + vWords();
   if (hist) {
     if (!HIST.length) return h + '<p class="empty">見出しを押して開いた記事が、新しい順にここに残ります。<br>(この端末だけ・最大100件)</p>';
     h += '<div class="selrow"><span>開いた記事(この端末だけ)</span>' + btns() + '</div>';
@@ -1179,11 +1306,12 @@ const SPAGES = {
   no: { i: '✕', c: 'rgba(225,29,72,.13)', t: '興味なし', d: '「興味なし」にした記事と言葉', need: 0, v: () => Object.keys(D.no).length + '件', f: vNo },
   wx: { i: '🌤', c: 'rgba(14,165,233,.15)', t: '天気', d: '「今日」に出す場所', need: 0, v: () => D.set.wx ? D.set.wx.n : '未設定', f: vWx },
   plan: { i: '🗓', c: 'rgba(22,163,74,.14)', t: '曜日の予定', d: 'ごみの日・コープなど', need: 0, v: () => (D.set.plan || []).length ? planList().filter(p => !p.k).length + '件' : '未設定', f: vPlan },
+  en: { i: '🔤', c: 'rgba(245,158,11,.17)', t: '英語の勉強', d: '訳をかくす・単語帳', need: 0, v: () => ENH ? '訳をかくす' : '', f: vEn },
   look: { i: '🔠', c: 'rgba(37,99,235,.14)', t: '文字の大きさ', d: 'この端末だけの設定', need: 0, v: () => ({ s: '小', m: '中', l: '大', xl: '特大' })[document.documentElement.dataset.fs] || '中', f: vLook },
   help: { i: '💡', c: 'rgba(245,158,11,.17)', t: '使い方', d: 'スワイプ・読み上げ・翻訳など', need: 0, v: () => '', f: vHelp },
   data: { i: '💾', c: 'rgba(100,116,139,.16)', t: 'この端末のデータ', d: '版の番号・データを消す', need: 0, v: () => '版 ' + APP_VER, f: () => '<section class="box"><h3>この端末のデータ</h3><p class="p small sub">版 ' + APP_VER + ' / 既読の記録 ' + Object.keys(D.read).length + '件 / あとで読む ' + Object.keys(D.saved).length + '件 / 週間レポート ' + REPS.length + '件</p><button class="btn danger" data-act="reset">この端末のデータをすべて消す</button></section>' }
 };
-const SGROUPS = [['', ['conn']], ['ニュース', ['genres', 'sources', 'kw', 'mute', 'no']], ['くらし', ['wx', 'plan']], ['表示・そのほか', ['look', 'help', 'data']]];
+const SGROUPS = [['', ['conn']], ['ニュース', ['genres', 'sources', 'kw', 'mute', 'no']], ['くらし', ['wx', 'plan']], ['表示・そのほか', ['en', 'look', 'help', 'data']]];
 function vSettings() {
   const P = SPAGES[UI.sp];
   if (P && (!P.need || CONN)) return backBar('設定', 'sp', '') + '<div class="hd"><h2>' + P.t + '</h2></div><div class="spg">' + P.f() + '</div>';
@@ -1208,7 +1336,7 @@ function vLook() {
 function vHelp() {
   return '<section class="box"><h3>使い方</h3><ul class="p small" style="padding-left:1.2em;margin:0">' +
     '<li>見出しを押すと、元のサイトで記事を読めます(既読になります)。このアプリは見出し・短い説明だけを表示し、本文は取り込みません。</li>' +
-    '<li>英語の記事は見出しだけ機械翻訳しています。本文は、iPhone の Safari ならアドレス欄の「ぁあ」→「Webサイトを翻訳」、PC の Chrome・Edge なら右クリック →「日本語に翻訳」で読めます。</li>' +
+    '<li>英語の記事は、見出しと短い説明文を機械翻訳しています(「設定」→「英語の勉強」で訳をかくせます)。本文は、iPhone の Safari ならアドレス欄の「ぁあ」→「Webサイトを翻訳」、PC の Chrome・Edge なら右クリック →「日本語に翻訳」で読めます。</li>' +
     '<li>中継は1時間ごとに新しい記事を集めます。右上の ↻ で今すぐ集めることもできます。</li>' +
     '<li>既読・あとで読む・登録キーワード・ジャンルの順番・興味なし・継続の記録・予定・天気の場所は、つないだ端末どうしで同期されます。</li>' +
     '<li>「☑ まとめて選ぶ」で記事を選び、まとめて既読・あとで読む・興味なしにできます(カードのどこを押しても選べます)。</li>' +
@@ -1407,6 +1535,21 @@ document.addEventListener('click', e => {
       break;
     case 'wxoff': if (!confirm('天気の表示をやめますか?')) break; delete D.set.wx; saveD(); LS.del('wxc'); render(); break;
     case 'sv': UI.sv = v; UI.sel = null; render(); break;
+    case 'reveal': t.classList.toggle('on'); break;
+    case 'words': { const g = findG(id); if (g) openWords(g); break }
+    case 'wopen': { const g = findG(id); if (g) openWords(g, v); break }
+    case 'wlook': showWord(v); break;
+    case 'wlookq': { const q = $('wq'); if (q) showWord(q.value); break }
+    case 'wadd': addWord(v); break;
+    case 'wsay': sayEn(v); break;
+    case 'wok': { const x = D.words[v]; if (x) { D.words[v] = Object.assign({}, x, { ok: x.ok ? 0 : 1 }); saveD(); render() } break }
+    case 'wdel': { const x = D.words[v]; if (x && confirm('「' + x.w + '」を単語帳から消しますか?')) { delete D.words[v]; saveD(); render() } break }
+    case 'whide': UI.wHide = !(UI.wHide == null ? ENH : UI.wHide); render(); break;
+    case 'gowords': UI.tab = 'saved'; UI.sv = 'words'; UI.sp = ''; UI.anim = 1; render(); scrollTo(0, 0); break;
+    case 'enhide': ENH = t.checked; LS.set('enHide', ENH); UI.wHide = ENH; render(); break;
+    case 'enok': { const g = findG(id); if (g) { addHist(g); if (!isRead(g)) markRead(g, true); else saveD(); toast('🎉 今日の英語ニュースを読みました'); softRender() } break }
+    case 'enskip': enPick(true); softRender(); break;
+    case 'ensay': { const g = findG(id); if (g) sayEn(g.top.t + (g.top.x ? '. ' + g.top.x : '')); break }
     case 'hclear': if (confirm('読んだ履歴を消しますか?(既読の印や継続の記録は消えません)')) { HIST = []; LS.set('hist', HIST); render() } break;
     case 'fs': LS.set('fs', v); document.documentElement.dataset.fs = v; render(); break;
     case 'speak': if (SPK) speakStop(); else { const gs = shownCards().map(findG).filter(Boolean), un = gs.filter(g => !isRead(g)); speak(un.length ? un : gs) } break;
@@ -1467,7 +1610,7 @@ document.addEventListener('click', e => {
 });
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet() });
 document.addEventListener('input', e => { if (e.target.id === 'q') { UI.q = e.target.value; UI.limit = 80; setList() } });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'kIn') { e.preventDefault(); addKw() } if (e.key === 'Enter' && e.target.id === 'mIn') { e.preventDefault(); addMute() } if (e.key === 'Enter' && e.target.id === 'wIn') { e.preventDefault(); wxFind() } if (e.key === 'Escape' && !$('sheet').hidden) closeSheet() });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'kIn') { e.preventDefault(); addKw() } if (e.key === 'Enter' && e.target.id === 'mIn') { e.preventDefault(); addMute() } if (e.key === 'Enter' && e.target.id === 'wIn') { e.preventDefault(); wxFind() } if (e.key === 'Enter' && e.target.id === 'wq') { e.preventDefault(); showWord(e.target.value) } if (e.key === 'Escape' && !$('sheet').hidden) closeSheet() });
 addEventListener('pagehide', () => LS.set('seen', Date.now()));
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { LS.set('seen', Date.now()); return }
