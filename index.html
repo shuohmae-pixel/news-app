@@ -215,6 +215,19 @@ html[data-fs=xl] main{zoom:1.3}
 .gbar .tr{flex:1;height:10px;background:var(--chip);border-radius:5px;overflow:hidden}
 .gbar .tr i{display:block;height:100%;background:var(--ac);border-radius:0 4px 4px 0}
 .gbar b{width:40px;text-align:right;flex:none}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin:0 0 12px}
+.plan .pr{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.plan .pd{flex:none;width:96px;font-size:13px;color:var(--sub);padding-top:3px}
+.plan .pd b{color:var(--tx);font-size:14.5px;margin-right:4px}
+.plan .pi{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px}
+.plan .pi button{border:0;color:var(--ac);text-align:left}
+.plan .pi span,.plan .pi button{background:var(--acbg);border-radius:8px;padding:3px 9px;font-size:14.5px;font-weight:600}
+.plan .pi em{font-style:normal;color:var(--sub);font-size:14px;padding-top:2px}
+.plan .pf{display:flex}
+.info h4{margin:14px 0 4px;font-size:15px}
+.info p{margin:0 0 6px;font-size:14.5px}
+.plan .pm{flex:1;border:0;background:none;color:var(--sub);font-size:13px;padding:7px 0 4px}
+.box textarea{width:100%;min-height:210px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px;line-height:1.6;resize:vertical}
 .seg2{display:flex;gap:6px;margin:2px 0 12px}
 </style>
 </head>
@@ -254,7 +267,7 @@ html[data-fs=xl] main{zoom:1.3}
 <script>
 'use strict';
 // ニュースアプリ。index.html を変えたら APP_VER と sw.js の VERSION を両方上げる。
-const APP_VER = '7';
+const APP_VER = '8';
 const TABS = [['today', '☀︎', '今日のまとめ'], ['list', '☰', '一覧'], ['saved', '☆', 'あとで読む・履歴'], ['streak', '🔥', '継続の記録'], ['settings', '⚙︎', '設定']];
 
 const $ = id => document.getElementById(id);
@@ -280,7 +293,7 @@ const LS = {
   del(k) { localStorage.removeItem('news.' + k) }
 };
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-function fixSet(s) { s = obj(s); const a = v => Array.isArray(v) ? v.map(String).slice(0, 200) : []; return { order: a(s.order), hidden: a(s.hidden), forget: a(s.forget), goal: [1, 3, 5, 10].includes(+s.goal) ? +s.goal : 3, mute: Array.isArray(s.mute) ? a(s.mute) : ['漫画', 'マンガ', 'まんが', 'コミック'] } }
+function fixSet(s) { s = obj(s); const a = v => Array.isArray(v) ? v.map(String).slice(0, 200) : []; return Object.assign({ order: a(s.order), hidden: a(s.hidden), forget: a(s.forget), goal: [1, 3, 5, 10].includes(+s.goal) ? +s.goal : 3, mute: Array.isArray(s.mute) ? a(s.mute) : ['漫画', 'マンガ', 'まんが', 'コミック'] }, Array.isArray(s.plan) ? { plan: a(s.plan) } : {}) }
 function fixD(d) { d = obj(d); return { read: obj(d.read), saved: obj(d.saved), kw: obj(d.kw), no: obj(d.no), days: obj(d.days), set: fixSet(d.set) } }
 function fixN(n) { n = obj(n); return { items: Array.isArray(n.items) ? n.items : [], sources: Array.isArray(n.sources) ? n.sources : [], stamp: n.stamp || 0, fetched: n.fetched || 0, got: n.got || 0 } }
 
@@ -289,7 +302,7 @@ let SY = CONN ? LS.get('sync', null) : null; // 同期の記録 {since, known, p
 if (CONN && !SY) SY = { since: 0, known: {}, pending: {}, last: 0 };
 let D = fixD(LS.get('data', null));        // 既読 read{id:時刻} / あとで読む saved{id:記事} / キーワード kw{id:{w,o}} / 興味なし no{id:{t,m,g,w,at}} / 読んだ日 days{'2026-12-06':{c:{端末:件数}}} / 設定 set
 let N = fixN(LS.get('news', null));        // 中継から受け取った記事と取得元
-const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {}, showLow: false, sel: null, calOff: 0, sv: 'saved' };
+const UI = { tab: 'today', genre: '', kwOnly: false, q: '', unread: false, limit: 80, open: {}, showLow: false, sel: null, calOff: 0, sv: 'saved', planAll: false };
 let HIST = LS.get('hist', []); if (!Array.isArray(HIST)) HIST = []; // 開いた記事の履歴(この端末だけ・最大100件)
 let SPK = null; // 読み上げ中の記事 {ids, i}
 document.documentElement.dataset.fs = LS.get('fs', 'm'); // 文字の大きさ(この端末だけ)
@@ -645,6 +658,56 @@ function todayPick() {
   return out.sort((a, b) => b.s - a.s).map(p => p.g);
 }
 
+// ───── 曜日の予定(ごみの日など。中身は設定 D.set.plan に1行1件で持ち、コードには書かない) ─────
+// 「火・金 ○○」「第2・4水 ○○」「2026/12/31 休み」「2026/12/29 ○○」(年を省くと毎年)
+function parsePlan(line) {
+  const t = String(line || '').normalize('NFKC').trim(); let m;
+  if ((m = String(line || '').trim().match(/^内容[\s　]+([^:：]+?)[\s　]*[:：][\s　]*(.+)$/))) return { k: m[1], x: m[2] }; // 「内容 可燃ごみ: 生ごみ、…」= 予定を押したときに出す説明
+  if ((m = t.match(/^(?:(\d{4})[\/\-.年])?(\d{1,2})[\/\-.月](\d{1,2})日?(?:\([月火水木金土日]\))?[\s:]+(.+)$/))) {
+    const y = m[1] ? +m[1] : 0, mo = +m[2], d = +m[3];
+    return mo >= 1 && mo <= 12 && d >= 1 && d <= new Date(y || 2024, mo, 0).getDate() ? { y, m: mo, d, off: /^(休み|なし)$/.test(m[4]), n: m[4] } : null;
+  }
+  if ((m = t.match(/^(?:毎週)?(?:第([1-5](?:[・、,\s]*第?[1-5])*)\s*)?([月火水木金土日](?:[・、,]?[月火水木金土日])*)(?:曜日?)?[\s:]+(.+)$/)))
+    return { nth: m[1] ? m[1].match(/\d/g).map(Number) : null, w: [...m[2]].map(c => '日月火水木金土'.indexOf(c)).filter(i => i >= 0), n: m[3] };
+  return null;
+}
+function planOn(date, list) {
+  const on = list.filter(p => p.m && p.m === date.getMonth() + 1 && p.d === date.getDate() && (!p.y || p.y === date.getFullYear()));
+  const week = on.some(p => p.off) ? [] : list.filter(p => p.w && p.w.includes(date.getDay()) && (!p.nth || p.nth.includes(Math.ceil(date.getDate() / 7))));
+  return { items: week.concat(on.filter(p => !p.off)).map(p => p.n), off: on.some(p => p.off) };
+}
+const planIcon = n => /可燃|燃やす|燃える/.test(n) ? '🔥' : /ペット/.test(n) ? '🧴' : /プラ/.test(n) ? '🛍️' : /資源|びん|缶/.test(n) ? '🥫' : /複雑|金属/.test(n) ? '🔩' : /埋立|陶器/.test(n) ? '🍽️' : /コープ|生協|買い物/.test(n) ? '🛒' : /時まで/.test(n) ? '⏰' : '📌';
+const planList = () => (D.set.plan || []).map(parsePlan).filter(Boolean);
+const planInfo = name => planList().filter(p => p.k && (!name || name.includes(p.k)));
+function openPlanInfo(name) { // name が空なら全部
+  const by = new Map(); planInfo(name).forEach(p => by.set(p.k, (by.get(p.k) || []).concat(p.x)));
+  openSheet('<div class="info"><h3>' + (name ? planIcon(name) + ' ' + esc(name) : '📖 内容の一覧') + '</h3>' + [...by].map(e => (by.size > 1 || !name ? '<h4>' + planIcon(e[0]) + ' ' + esc(e[0]) + '</h4>' : '') + e[1].map(x => '<p>' + esc(x) + '</p>').join('')).join('') + '</div>' +
+    (name ? '<button class="btn sub" data-act="planinfo" data-v="">📖 ほかの内容も見る</button>' : '') + '<button class="btn sub" data-act="close">閉じる</button>');
+  $('sheetBox').scrollTop = 0;
+}
+function planCard() {
+  const list = planList(); if (!list.some(p => !p.k)) return '';
+  const t = new Date(); let h = '<section class="plan" aria-label="予定">';
+  for (let i = 0; i < (UI.planAll ? 14 : 2); i++) {
+    const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i), p = planOn(d, list);
+    h += '<div class="pr"><div class="pd">' + (i < 2 ? '<b>' + ['今日', '明日'][i] + '</b>' : '') + (d.getMonth() + 1) + '/' + d.getDate() + '(' + '日月火水木金土'[d.getDay()] + ')</div><div class="pi">' +
+      p.items.map(n => planInfo(n).length ? '<button data-act="planinfo" data-v="' + esc(n) + '">' + planIcon(n) + ' ' + esc(n) + ' ›</button>' : '<span>' + planIcon(n) + ' ' + esc(n) + '</span>').join('') + (p.items.length ? '' : '<em>' + (p.off ? '休み' : '予定なし') + '</em>') + '</div></div>';
+  }
+  return h + '<div class="pf"><button class="pm" data-act="planall">' + (UI.planAll ? '▲ 今日と明日だけ' : '▼ 2週間分を見る') + '</button>' + (planInfo('').length ? '<button class="pm" data-act="planinfo" data-v="">📖 内容の一覧</button>' : '') + '</div></section>';
+}
+function vPlan() {
+  return '<section class="box"><h3>曜日の予定(ごみの日など)</h3><p class="p small sub">「今日」のいちばん上に、今日と明日の予定を出します。1行に1つ、「曜日 予定」の形で書きます。つないだ端末どうしで同期されます。</p>' +
+    '<p class="p small sub">例:「火・金 可燃ごみ」「第2・4水 資源物」「2026/12/31 休み」(その日は曜日の予定を出さない)「2026/12/29 朝8時まで」(その日だけの予定)「内容 可燃ごみ: 生ごみ、草など」(予定を押したときに出す説明)</p>' +
+    '<textarea id="pIn" aria-label="曜日の予定" autocapitalize="off" spellcheck="false" placeholder="火・金 可燃ごみ">' + esc((D.set.plan || []).join('\n')) + '</textarea><p class="err" id="pErr"></p><button class="btn" data-act="plansave">予定を保存する</button></section>';
+}
+function savePlan() {
+  const L = $('pIn').value.split('\n').map(x => x.trim()).filter(Boolean), bad = L.filter(x => !parsePlan(x));
+  if (bad.length) { $('pErr').textContent = '読み取れない行があります:' + bad.slice(0, 3).join(' / '); return }
+  if (L.length > 200) { $('pErr').textContent = '200行までにしてください'; return }
+  D.set.plan = L; saveD(); render(); toast('予定を保存しました');
+}
+const planDirty = () => { const e = $('pIn'); return !!e && e.value !== (D.set.plan || []).join('\n') }; // 書きかけを消さないため
+
 // ───── 画面 ─────
 function card(g, savedView) {
   const x = g.top, read = isRead(g), saved = isSaved(g), en = !!x.e, tr = en && x.j, n = g.items.length - 1, op = UI.open[g.id], id = esc(g.id);
@@ -715,14 +778,14 @@ function noNews() {
 }
 function vToday() {
   if (!CONN) return welcome();
-  if (!G.list.length) return noNews();
+  if (!G.list.length) return planCard() + noNews();
   const pick = todayPick(), d = new Date(), hr = d.getHours(), nRead = pick.filter(isRead).length;
   const k = hr >= 4 && hr < 10 ? 'morning' : hr >= 10 && hr < 17 ? 'day' : 'night';
   const hello = { morning: 'おはようございます', day: 'こんにちは', night: 'こんばんは' }[k], st = streakInfo();
   const msg = !pick.length ? '' : nRead >= pick.length ? '今日のまとめは全部読みました!' : nRead ? 'あと ' + (pick.length - nRead) + ' 件です' : '気になる記事から読んでみましょう';
   let h = '<div class="hero ' + k + '"><div class="ht"><div class="hg">' + hello + '<button class="hpill" data-act="tab" data-v="streak">🔥 ' + (st.cur ? st.cur + '日連続' : '記録') + '</button></div><div class="hdt">' + (d.getMonth() + 1) + '月' + d.getDate() + '日(' + '日月火水木金土'[d.getDay()] + ')のまとめ</div>' +
     '<div class="pb"><i style="width:' + (pick.length ? Math.round(nRead / pick.length * 100) : 0) + '%"></i></div><div class="hs">読んだ ' + nRead + ' / ' + pick.length + '　' + msg + '</div></div><div class="hi">' + heroArt(k) + '</div></div>';
-  h += trendRow();
+  h += planCard() + trendRow();
   if (!pick.length) return h + '<p class="empty">この2日間の新しい記事はありません</p>';
   h += '<div class="selrow"><span>今日の目標 ' + Math.min(st.todayN, st.goal) + ' / ' + st.goal + ' 件' + (st.todayOk ? ' 🎉' : '') + '</span>' + btns() + '</div>';
   const by = {}; pick.forEach(g => (by[g.g] = by[g.g] || []).push(g));
@@ -832,7 +895,7 @@ function vSettings() {
   }
   const fs = document.documentElement.dataset.fs;
   h += '<section class="box"><h3>文字の大きさ</h3><p class="p small sub">記事の画面の大きさを変えます(この端末だけの設定です)。</p><div class="chips">' + [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']].map(o => '<button class="chip' + (fs === o[0] ? ' on' : '') + '" data-act="fs" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></section>';
-  h += vKw() + vMute() + vNo();
+  h += vPlan() + vKw() + vMute() + vNo();
   h += '<section class="box"><h3>使い方</h3><ul class="p small" style="padding-left:1.2em;margin:0">' +
     '<li>見出しを押すと、元のサイトで記事を読めます(既読になります)。このアプリは見出し・短い説明だけを表示し、本文は取り込みません。</li>' +
     '<li>英語の記事は見出しだけ機械翻訳しています。本文は、iPhone の Safari ならアドレス欄の「ぁあ」→「Webサイトを翻訳」、PC の Chrome・Edge なら右クリック →「日本語に翻訳」で読めます。</li>' +
@@ -942,6 +1005,7 @@ function render() {
 function setList() { const l = $('list'); if (l) l.innerHTML = listHtml(); updBar() }
 // 入力中は書き換えない(打っている文字が消えないように)
 function softRender() {
+  if (planDirty()) { updTop(); return }
   const a = document.activeElement;
   if (a && /INPUT|TEXTAREA/.test(a.tagName) && a.id !== 'q' && ($('main').contains(a) || $('sheet').contains(a))) return;
   if (a && a.id === 'q') { if (!G) G = buildGroups(); if (!NG) NG = buildNo(); renderSide(); setList(); return }
@@ -1058,6 +1122,9 @@ document.addEventListener('click', e => {
       CONN = null; SY = null; N = fixN(null); G = null; ['conn', 'sync', 'news'].forEach(k => LS.del(k)); render(); toast('接続をやめました'); break;
     case 'ghide': { const h = D.set.hidden.filter(x => x !== v); if (!t.checked) h.push(v); D.set.hidden = h; saveD(); render(); break }
     case 'gmove': { const gs = genres(), i = +v, j = i + (+t.dataset.d); if (j < 0 || j >= gs.length) break; [gs[i], gs[j]] = [gs[j], gs[i]]; D.set.order = gs; saveD(); render(); break }
+    case 'planall': UI.planAll = !UI.planAll; render(); break;
+    case 'planinfo': openPlanInfo(v); break;
+    case 'plansave': savePlan(); break;
     case 'kadd': addKw(); break;
     case 'madd': addMute(); break;
     case 'mdel': D.set.mute = D.set.mute.filter((_, i) => i !== +v); saveD(); render(); break;
@@ -1084,6 +1151,8 @@ document.addEventListener('visibilitychange', () => {
   if (Date.now() - N.got > 10 * 60000) loadNews(false);
   sync();
 });
+let drawn = dayKey(new Date());
+setInterval(() => { const k = dayKey(new Date()); if (k !== drawn) { drawn = k; softRender() } }, 60000); // 日付が変わったら予定を書き直す
 setInterval(() => { if (CONN && document.visibilityState === 'visible') { if (Date.now() - N.got > 15 * 60000) loadNews(false); if (SY && (Object.keys(SY.pending).length || Date.now() - SY.last > 5 * 60000)) sync() } }, 60000);
 
 // ───── スワイプ(右=既読、左=あとで読む)と、引っぱって更新(スマホ) ─────
